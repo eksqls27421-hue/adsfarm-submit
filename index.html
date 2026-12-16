@@ -154,12 +154,19 @@
   /* ---- 애즈팜 소개서 ---- */
   header .brand{font-size:12px;letter-spacing:3px;color:var(--brown);font-weight:700;margin:0}
   #deck{margin:4px 0 22px}
-  .dtabs{display:flex;gap:8px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px}
-  .dtabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:11px 10px;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
-  .dtabs button.on{background:var(--pt);border-color:var(--pt);color:#fff}
-  .dimgs{display:flex;flex-direction:column;gap:10px}
-  .dimgs img{display:block;width:100%;height:auto;aspect-ratio:1400/788;border-radius:12px;background:#efe9df;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-  .dend{margin:16px 0 0;text-align:center;color:var(--sub);font-size:14px}
+  .dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .dcard{display:block;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:0;overflow:hidden;cursor:pointer;font:inherit;color:var(--ink)}
+  .dcard img{display:block;width:100%;height:auto;aspect-ratio:1400/788;background:#efe9df}
+  .dmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px}
+  .dmeta b{font-size:16px}.dmeta span{font-size:13px;color:var(--sub);white-space:nowrap}
+  .dview{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}
+  .dbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));border-bottom:1px solid var(--line);background:#fff}
+  .dbar b{font-size:16px}
+  .dx{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .dscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 96px}
+  .dimgs{display:flex;flex-direction:column;gap:10px;max-width:980px;margin:0 auto}
+  .dimgs img{display:block;width:100%;height:auto;aspect-ratio:1400/788;border-radius:10px;background:#efe9df;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .dend{margin:18px 0 0;text-align:center;color:var(--sub);font-size:14px}
   .cta{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;border:0;background:var(--pt);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:15px 26px;border-radius:999px;box-shadow:0 6px 18px rgba(59,74,38,.35);cursor:pointer;white-space:nowrap}
   /* ---- 결제 ---- */
   .form-card span.pb,.pb{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle;white-space:nowrap}
@@ -185,10 +192,7 @@
       <p class="brand">ADS FARM</p>
       <h1 id="siteTitle">애즈팜 마케팅 신청</h1>
     </header>
-    <div id="deck" class="hidden">
-      <div class="dtabs" id="deckTabs"></div>
-      <div class="dimgs" id="deckImgs"></div>
-    </div>
+    <div id="deck" class="hidden"></div>
     <div class="notice" id="notice"></div>
     <p class="pick" id="pickTitle">작성할 신청서를 골라주세요</p>
     <div class="forms" id="formList"></div>
@@ -216,7 +220,6 @@
   </section>
 </div>
 
-<button type="button" class="cta hidden" id="ctaBtn">📝 신청서 작성하기</button>
 
 <div class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="panel">
@@ -282,49 +285,46 @@ async function run(fn, ...args){
 // ---------- 화면 전환 ----------
 function show(id){
   ['home','formView','doneView'].forEach(s => $(s).classList.toggle('hidden', s !== id));
-  if (id !== 'home') $('ctaBtn').classList.add('hidden');
   $('bar').classList.toggle('hidden', id !== 'formView');
   window.scrollTo(0,0);
 }
 
-// ---------- 애즈팜 소개서 (PDF를 이미지로, 스크롤로 이어서 보기) ----------
+// ---------- 애즈팜 소개서 (첫 화면엔 표지 카드만, 누르면 전체 화면으로 이어서 보기) ----------
+// ▶ 소개서 추가: deck/ 폴더에 [id]-01.jpg, [id]-02.jpg … 올리고 아래에 한 줄 추가
 const DECKS = [
-  { id: 'store', title: '🌱 매장 관리형', n: 16 },
-  { id: 'china', title: '🏮 중국 마케팅', n: 20 }
+  { id: 'store', title: '매장 관리형 마케팅', icon: '🌱', n: 15 },
+  { id: 'china', title: '중국 마케팅', icon: '🏮', n: 20 }
 ];
-let ctaObs = null;
+const deckImg = (d, i) => 'deck/' + d.id + '-' + String(i).padStart(2, '0') + '.jpg';
 function renderDeck(){
   const box = $('deck');
   if (CONFIG.adminMode){ box.classList.add('hidden'); return; }
-  box.classList.remove('hidden');
-  let cur = store('deck'); if (!DECKS.some(d => d.id === cur)) cur = DECKS[0].id;
-  const tabs = $('deckTabs'), imgs = $('deckImgs');
-  const draw = () => {
-    tabs.innerHTML = '';
-    DECKS.forEach(d => tabs.appendChild(el('button', {type:'button', class: d.id === cur ? 'on' : '', text: d.title, onclick: () => {
-      if (d.id === cur) return; cur = d.id; store('deck', cur); draw();
-      const top = box.getBoundingClientRect().top + window.scrollY - 4; if (window.scrollY > top) window.scrollTo({top, behavior:'smooth'});
-    }})));
-    imgs.innerHTML = '';
-    const d = DECKS.filter(x => x.id === cur)[0];
-    for (let i = 1; i <= d.n; i++){
-      imgs.appendChild(el('img', {src: 'deck/' + d.id + '-' + String(i).padStart(2, '0') + '.jpg', alt: d.title.replace(/^\S+\s/, '') + ' 소개서 ' + i + '쪽', loading: i <= 2 ? 'eager' : 'lazy', decoding:'async', width:'1400', height:'788', onclick: e => window.open(e.target.src, '_blank')}));
-    }
-    imgs.appendChild(el('p', {class:'dend', text:'👇 아래에서 원하시는 신청서를 골라 작성해주세요'}));
-  };
-  draw();
-  // 아래 신청서 목록이 화면에 안 보이면 '신청서 작성하기' 버튼 띄우기
-  const cta = $('ctaBtn');
-  cta.onclick = () => $('notice').scrollIntoView({behavior:'smooth', block:'start'});
-  if (ctaObs) ctaObs.disconnect();
-  if ('IntersectionObserver' in window){
-    ctaObs = new IntersectionObserver(es => { es.forEach(e => {
-      const below = !e.isIntersecting && e.boundingClientRect.top > 0;
-      cta.classList.toggle('hidden', !below || $('home').classList.contains('hidden'));
-    }); });
-    ctaObs.observe($('pickTitle'));
-  } else cta.classList.remove('hidden');
+  box.classList.remove('hidden'); box.innerHTML = '';
+  box.appendChild(el('p', {class:'pick', style:'margin-top:0', text:'📖 애즈팜 소개서'}));
+  const grid = el('div', {class:'dcards'});
+  DECKS.forEach(d => grid.appendChild(el('button', {type:'button', class:'dcard', onclick: () => openDeck(d)}, [
+    el('img', {src: deckImg(d, 1), alt: d.title + ' 표지', loading:'lazy', width:'1400', height:'788'}),
+    el('div', {class:'dmeta'}, [el('b', {text: d.icon + ' ' + d.title}), el('span', {text: d.n + '장 · 눌러서 보기 ›'})])
+  ])));
+  box.appendChild(grid);
 }
+function openDeck(d){
+  closeDeck(true);
+  const imgs = el('div', {class:'dimgs'});
+  for (let i = 1; i <= d.n; i++) imgs.appendChild(el('img', {src: deckImg(d, i), alt: d.title + ' ' + i + '쪽', loading: i <= 2 ? 'eager' : 'lazy', decoding:'async', width:'1400', height:'788'}));
+  const v = el('div', {class:'dview', id:'deckView'}, [
+    el('div', {class:'dbar'}, [el('b', {text: d.icon + ' ' + d.title}), el('button', {type:'button', class:'dx', text:'✕ 닫기', onclick: () => history.back()})]),
+    el('div', {class:'dscroll'}, [imgs, el('p', {class:'dend', text:'끝까지 봐주셔서 감사합니다 🌱'})]),
+    el('button', {type:'button', class:'cta', text:'📝 신청서 작성하기', onclick: () => { history.back(); setTimeout(() => $('notice').scrollIntoView({behavior:'smooth', block:'start'}), 80); }})
+  ]);
+  document.body.appendChild(v); document.body.style.overflow = 'hidden';
+  history.pushState({deck: d.id}, '');
+}
+function closeDeck(silent){
+  const v = $('deckView'); if (!v) return;
+  v.remove(); document.body.style.overflow = '';
+}
+window.addEventListener('popstate', () => closeDeck());
 
 // ---------- 홈 ----------
 function renderHome(){
@@ -1140,7 +1140,7 @@ async function saveFold(next){
 }
 async function renderAdmin(){
   $('siteTitle').textContent = '제출된 서류 보기'; document.title = '제출된 서류 보기';
-  $('notice').classList.add('hidden'); $('deck').classList.add('hidden'); $('ctaBtn').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
+  $('notice').classList.add('hidden'); $('deck').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
   const list = $('formList'); list.innerHTML = '';
   show('home');
   if (!CONFIG.isAdmin){ list.appendChild(el('div', {class:'gate'}, [el('b', {text:'🔒 단빈님 전용 링크로 열어주세요.'})])); return; }
@@ -1366,7 +1366,7 @@ function subCards(box, items){
 }
 function renderMine(){
   show('home');
-  $('notice').classList.add('hidden'); $('deck').classList.add('hidden'); $('ctaBtn').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
+  $('notice').classList.add('hidden'); $('deck').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
   const list = $('formList'); list.innerHTML = '';
   list.appendChild(el('button', {class:'back', type:'button', style:'grid-column:1/-1;text-align:left', text:'‹ 양식 목록', onclick:() => { $('notice').classList.remove('hidden'); document.querySelector('#home .pick').classList.remove('hidden'); renderHome(); }}));
   const mine = myLocal();
