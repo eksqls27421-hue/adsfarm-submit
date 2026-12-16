@@ -293,7 +293,8 @@ function show(id){
 // ▶ 소개서 추가: deck/ 폴더에 [id]-01.jpg, [id]-02.jpg … 올리고 아래에 한 줄 추가
 const DECKS = [
   { id: 'store', title: '매장 관리형 마케팅', icon: '🌱', n: 15 },
-  { id: 'china', title: '중국 마케팅', icon: '🏮', n: 20 }
+  { id: 'china', title: '중국 마케팅', icon: '🏮', n: 20 },
+  { id: 'dianping', title: '따종디엔핑', icon: '🥟', n: 8 }
 ];
 const deckImg = (d, i) => 'deck/' + d.id + '-' + String(i).padStart(2, '0') + '.jpg';
 function renderDeck(){
