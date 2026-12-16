@@ -168,6 +168,12 @@
   .dimgs img{display:block;width:100%;height:auto;aspect-ratio:1400/788;border-radius:10px;background:#efe9df;box-shadow:0 1px 3px rgba(0,0,0,.06)}
   .dend{margin:18px 0 0;text-align:center;color:var(--sub);font-size:14px}
   .cta{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;border:0;background:var(--pt);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:15px 26px;border-radius:999px;box-shadow:0 6px 18px rgba(59,74,38,.35);cursor:pointer;white-space:nowrap}
+  /* ---- 카카오 상담 ---- */
+  .kakao{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:-6px 0 22px}
+  .kakao p{font-size:15px;line-height:1.6;color:var(--sub)}.kakao p b{color:var(--ink)}
+  .kbtns{display:flex;gap:8px;margin-top:12px}
+  .kbtns a{flex:1;text-align:center;background:#fee500;color:#191600;font-weight:800;font-size:15.5px;padding:13px 8px;border-radius:12px;text-decoration:none}
+  .kbtns a+a{background:var(--pt);color:#fff}
   /* ---- 결제 ---- */
   .form-card span.pb,.pb{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle;white-space:nowrap}
   .form-card span.pb-req,.pb-req{background:#fff1dc;color:#9a5b00}
@@ -194,6 +200,10 @@
     </header>
     <div id="deck" class="hidden"></div>
     <div class="notice" id="notice"></div>
+    <div class="kakao hidden" id="kakaoBox">
+      <p><b>견적이 궁금하시거나 바로 이야기 나누고 싶으세요?</b><br>카카오톡으로 편하게 물어보세요.</p>
+      <div class="kbtns"><a id="kPrice" target="_blank" rel="noopener">💰 가격 상담하기</a><a id="kTalk" target="_blank" rel="noopener">💬 직접 상담하기</a></div>
+    </div>
     <p class="pick" id="pickTitle">작성할 신청서를 골라주세요</p>
     <div class="forms" id="formList"></div>
   </section>
@@ -289,12 +299,21 @@ function show(id){
   window.scrollTo(0,0);
 }
 
+// ---------- 카카오톡 상담 버튼 (나중에 애즈팜 카카오 채널 생기면 주소만 바꾸면 됨) ----------
+const KAKAO = { price: '', talk: '' };
+function renderKakao(){
+  const box = $('kakaoBox');
+  const ok = !CONFIG.adminMode && (KAKAO.price || KAKAO.talk);
+  box.classList.toggle('hidden', !ok); if (!ok) return;
+  $('kPrice').href = KAKAO.price || KAKAO.talk; $('kTalk').href = KAKAO.talk || KAKAO.price;
+}
+
 // ---------- 애즈팜 소개서 (첫 화면엔 표지 카드만, 누르면 전체 화면으로 이어서 보기) ----------
 // ▶ 소개서 추가: deck/ 폴더에 [id]-01.jpg, [id]-02.jpg … 올리고 아래에 한 줄 추가
 const DECKS = [
   { id: 'store', title: '매장 관리형 마케팅', icon: '🌱', n: 15 },
   { id: 'china', title: '중국 마케팅', icon: '🏮', n: 20 },
-  { id: 'dianping', title: '따종디엔핑', icon: '🥟', n: 8 }
+  { id: 'dianping', title: '따종디엔핑', icon: '🥟', n: 9 }
 ];
 const deckImg = (d, i) => 'deck/' + d.id + '-' + String(i).padStart(2, '0') + '.jpg';
 function renderDeck(){
@@ -333,7 +352,7 @@ function renderHome(){
   const nt = $('notice'); nt.innerHTML = '';
   (CONFIG.notice || []).forEach(t => nt.appendChild(typeof t === 'string' ? el('p', {text:t}) : el('p', {text:t.text, class: t.red ? 'red' : (t.bold ? 'b' : '')})));
   nt.classList.toggle('hidden', !(CONFIG.notice || []).length);
-  renderDeck();
+  renderDeck(); renderKakao();
   const list = $('formList'); list.innerHTML = '';
   document.querySelector('#home .pick').classList.remove('hidden');
   const card = f => el('button', {class:'form-card' + (f.wide ? ' wide' : ''), type:'button', onclick:() => openForm(f.id)}, [
@@ -1141,7 +1160,7 @@ async function saveFold(next){
 }
 async function renderAdmin(){
   $('siteTitle').textContent = '제출된 서류 보기'; document.title = '제출된 서류 보기';
-  $('notice').classList.add('hidden'); $('deck').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
+  $('notice').classList.add('hidden'); $('deck').classList.add('hidden'); $('kakaoBox').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
   const list = $('formList'); list.innerHTML = '';
   show('home');
   if (!CONFIG.isAdmin){ list.appendChild(el('div', {class:'gate'}, [el('b', {text:'🔒 단빈님 전용 링크로 열어주세요.'})])); return; }
@@ -1367,7 +1386,7 @@ function subCards(box, items){
 }
 function renderMine(){
   show('home');
-  $('notice').classList.add('hidden'); $('deck').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
+  $('notice').classList.add('hidden'); $('deck').classList.add('hidden'); $('kakaoBox').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
   const list = $('formList'); list.innerHTML = '';
   list.appendChild(el('button', {class:'back', type:'button', style:'grid-column:1/-1;text-align:left', text:'‹ 양식 목록', onclick:() => { $('notice').classList.remove('hidden'); document.querySelector('#home .pick').classList.remove('hidden'); renderHome(); }}));
   const mine = myLocal();
