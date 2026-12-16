@@ -174,6 +174,38 @@
   .kbtns{display:flex;gap:8px;margin-top:12px}
   .kbtns a{flex:1;text-align:center;background:#fee500;color:#191600;font-weight:800;font-size:15.5px;padding:13px 8px;border-radius:12px;text-decoration:none}
   .kbtns a+a{background:var(--pt);color:#fff}
+  /* ---- 견적서 ---- */
+  .qbanner{display:block;width:100%;text-align:left;border:0;cursor:pointer;font:inherit;background:linear-gradient(135deg,#3b4a26,#55683a);color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 16px;box-shadow:0 8px 20px rgba(59,74,38,.25)}
+  .qbanner b{display:block;font-size:17px}.qbanner span{display:block;font-size:14px;opacity:.9;margin-top:4px}.qbanner i{display:inline-block;font-style:normal;margin-top:10px;background:#fff;color:var(--pt);font-weight:800;font-size:14px;padding:7px 14px;border-radius:999px}
+  .qdoc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 20px}
+  .qtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:2px solid var(--pt);padding-bottom:14px}
+  .qeb{font-size:11px;letter-spacing:4px;color:var(--brown);font-weight:800}.qh{font-size:28px;font-weight:900;color:var(--pt)}
+  .qmeta{font-size:13px;text-align:right;line-height:1.8}.qmeta span{color:var(--sub);margin-right:6px}
+  .qtb{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px}
+  .qtb th{background:#eef1e2;color:var(--pt);font-weight:800;padding:8px 5px;font-size:12px;white-space:nowrap}
+  .qtb td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:center}.qtb td.qn{text-align:left}.qtb td.qa{text-align:right;font-weight:700}
+  .qdoc .qsum,.qsum{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .qsum div{display:flex;justify-content:space-between;font-size:14px;color:var(--sub)}.qsum b{color:var(--ink)}
+  .qsum .qtot{border-top:1px solid var(--line);padding-top:8px;font-size:16px;color:var(--ink);font-weight:800}.qsum .qtot b{font-size:21px;color:var(--pt)}
+  .qdate{text-align:right;font-size:13px;color:var(--sub);margin-top:10px}
+  .qmemo{background:#f6f3ec;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:10px;white-space:pre-line}
+  .qacc{margin-top:14px;border:2px solid var(--brown);background:#fffaf2;border-radius:12px;padding:12px 14px}.qacc.done{border-color:#7aa35a;background:#f4f9ef}
+  .qacc1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.qacc1 span{font-size:13px;color:var(--sub)}.qacc1 b{font-size:16px}
+  .qcp{margin-left:auto;border:1px solid var(--pt);background:#fff;color:var(--pt);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .qacc2{font-size:13px;color:var(--sub);margin-top:6px}
+  .qsteps{display:flex;gap:6px;margin-top:14px}.qsteps div{flex:1;text-align:center;font-size:11.5px;color:#aaa;font-weight:700}
+  .qsteps i{display:flex;width:26px;height:26px;margin:0 auto 4px;border-radius:50%;background:#eee;color:#999;align-items:center;justify-content:center;font-style:normal;font-size:12px}
+  .qsteps div.on{color:var(--pt)}.qsteps div.on i{background:var(--pt);color:#fff}
+  .qtax{font-size:13.5px;color:var(--sub);margin:12px 0 0;line-height:1.55}
+  .qrows{display:flex;flex-direction:column;gap:6px}
+  .qrow{display:grid;grid-template-columns:1fr 54px 110px 34px;gap:6px;align-items:center}
+  .qrow.qhead span{font-size:12px;color:var(--sub);font-weight:700}
+  .qrow input{padding:10px;font-size:14.5px}
+  .qx{border:1px solid var(--line);background:#fff;border-radius:8px;height:38px;cursor:pointer;color:#999}
+  .ghostbtn{border:1px dashed var(--line);background:#fff;border-radius:10px;padding:10px;font:inherit;font-weight:700;color:var(--sub);cursor:pointer;margin-top:4px}
+  .stbtns .delq{color:var(--err)}
+  .sheet .body > .lb{font-weight:800;font-size:14px;margin:0 0 6px}
+  @media print{body *{visibility:hidden}.qsheet .qdoc,.qsheet .qdoc *{visibility:visible}.qsheet .qdoc{position:absolute;left:0;top:0;width:100%;border:0}.qcp{display:none}}
   /* ---- 결제 ---- */
   .form-card span.pb,.pb{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle;white-space:nowrap}
   .form-card span.pb-req,.pb-req{background:#fff1dc;color:#9a5b00}
@@ -198,6 +230,7 @@
       <p class="brand">ADS FARM</p>
       <h1 id="siteTitle">애즈팜 마케팅 신청</h1>
     </header>
+    <div id="quoteBanner" class="hidden"></div>
     <div id="deck" class="hidden"></div>
     <div class="notice" id="notice"></div>
     <div class="kakao hidden" id="kakaoBox">
@@ -224,6 +257,7 @@
       <div class="big">✅</div>
       <h2>제출 완료!</h2>
       <p id="doneMsg"></p>
+      <button class="ghost" id="mineBtn2" style="border-color:var(--pt);color:var(--pt);font-weight:800">📄 보낸 서류 · 견적서 확인하기</button>
       <button class="ghost" id="againBtn">같은 양식 하나 더 작성</button>
       <button class="ghost" id="homeBtn">다른 양식 고르기</button>
     </div>
@@ -299,6 +333,159 @@ function show(id){
   window.scrollTo(0,0);
 }
 
+// ---------- 견적서 (매장별 1장 · 공급가 + 부가세 10% = 합계) ----------
+const QSTEPS = ['견적 확인', '입금', '결제 완료', '세금계산서 발행'];
+const qStep = q => q.tax === '발행 완료' ? 4 : q.payStatus === '결제 완료' ? 3 : 1;
+const qfmt = n => Number(n || 0).toLocaleString('ko-KR');
+function quoteDoc(q){
+  const P = CONFIG.pay || {};
+  const rows = (q.items || []).map((it, i) => el('tr', null, [el('td', {text: String(i + 1)}), el('td', {class:'qn', text: it.name}), el('td', {text: qfmt(it.qty)}), el('td', {text: qfmt(it.price)}), el('td', {class:'qa', text: qfmt(it.amount)})]));
+  const step = qStep(q);
+  const cp = el('button', {type:'button', class:'qcp', text:'계좌 복사'}); cp.onclick = () => copyText(P.bank + ' ' + P.account, cp);
+  const taxMsg = q.tax === '발행 완료' ? '세금계산서 발행을 완료했어요' + (q.taxEmail ? ' (' + q.taxEmail + ')' : '') + '.'
+    : q.taxEmail ? '입금이 확인되면 ' + q.taxEmail + ' 로 세금계산서를 발행해드려요.' : '세금계산서가 필요하시면 기본 정보(사업자등록증 · 세금계산서 이메일)를 먼저 보내주세요.';
+  return el('div', {class:'qdoc'}, [
+    el('div', {class:'qtop'}, [
+      el('div', null, [el('div', {class:'qeb', text:'ESTIMATE'}), el('div', {class:'qh', text:'견적서'})]),
+      el('div', {class:'qmeta'}, [el('div', null, [el('span', {text:'Company.'}), el('b', {text:'[ ' + q.store + ' ]'})]), el('div', null, [el('span', {text:'Project.'}), el('b', {text:'[ ' + (q.project || '온라인 마케팅') + ' ]'})])])
+    ]),
+    el('table', {class:'qtb'}, [el('thead', null, [el('tr', null, ['구분', '내용', '수량', '단가', '금액'].map(t => el('th', {text:t})))]), el('tbody', null, rows)]),
+    el('div', {class:'qsum'}, [
+      el('div', null, [el('span', {text:'금액 합계 (공급가액)'}), el('b', {text: qfmt(q.supply) + '원'})]),
+      el('div', null, [el('span', {text:'부가세 10%'}), el('b', {text: qfmt(q.vat) + '원'})]),
+      el('div', {class:'qtot'}, [el('span', {text:'합계 (부가세 포함)'}), el('b', {text: qfmt(q.total) + '원'})])
+    ]),
+    el('div', {class:'qdate', text:'발행일  ' + (q.date || '')}),
+    q.memo ? el('div', {class:'qmemo', text: q.memo}) : null,
+    el('div', {class:'qacc' + (q.payStatus === '결제 완료' ? ' done' : '')}, [
+      el('div', {class:'qacc1'}, [el('span', {text:'입금계좌'}), el('b', {text: (P.bank || '') + '  ' + (P.account || '')}), cp]),
+      el('div', {class:'qacc2', text:'예금주 ' + (P.holder || '') + ' · 입금자명은 매장명으로 해주세요.'})
+    ]),
+    el('div', {class:'qsteps'}, QSTEPS.map((t, i) => el('div', {class: i < step ? 'on' : ''}, [el('i', {text: i < step ? '✓' : String(i + 1)}), el('span', {text:t})]))),
+    el('p', {class:'qtax', text:'🧾 ' + taxMsg})
+  ]);
+}
+function openQuote(q){
+  const wrap = el('div', {class:'sheet qsheet', role:'dialog', 'aria-modal':'true'});
+  const close = () => wrap.remove();
+  wrap.appendChild(el('div', {class:'panel'}, [
+    el('div', {class:'body', style:'padding-top:16px'}, [quoteDoc(q)]),
+    el('div', {class:'foot'}, [el('button', {type:'button', class:'edit', text:'닫기', onclick: close}), el('button', {type:'button', class:'go', text:'🖨 저장 · 인쇄', onclick: () => window.print()})])
+  ]));
+  wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
+  document.body.appendChild(wrap);
+}
+function quoteBadge(q){
+  if (q.payStatus === '결제 완료') return el('span', {class:'pb pb-done', text: q.tax === '발행 완료' ? '결제 완료 · 계산서 발행' : '결제 완료'});
+  return el('span', {class:'pb pb-req', text:'입금 대기'});
+}
+function quoteCards(box, qs, onOpen){
+  box.innerHTML = '';
+  qs.forEach(q => box.appendChild(el('button', {type:'button', class:'form-card qcard', onclick: () => (onOpen || openQuote)(q)}, [
+    el('div', {class:'ic', text:'🧾'}),
+    el('div', {class:'tx'}, [el('b', null, [document.createTextNode(q.store + ' · ' + qfmt(q.total) + '원'), quoteBadge(q)]), el('span', {text:(q.project || '온라인 마케팅') + ' · ' + (q.items || []).map(i => i.name).join(', ') + ' · ' + (q.date || '')})]),
+    el('div', {class:'ar', text:'›'})
+  ])));
+}
+async function loadQuoteBanner(){
+  const box = $('quoteBanner');
+  if (CONFIG.adminMode){ box.classList.add('hidden'); return; }
+  const ids = myLocal().map(m => m.id).filter(Boolean);
+  if (!ids.length){ box.classList.add('hidden'); return; }
+  try {
+    const qs = (await run('quotesForIds', ids)).filter(q => q.payStatus !== '결제 완료');
+    if (!qs.length || $('home').classList.contains('hidden')){ box.classList.add('hidden'); return; }
+    const sum = qs.reduce((a, q) => a + q.total, 0);
+    box.innerHTML = ''; box.classList.remove('hidden');
+    box.appendChild(el('button', {type:'button', class:'qbanner', onclick: () => qs.length === 1 ? openQuote(qs[0]) : renderMine()}, [
+      el('b', {text:'💳 결제할 견적서가 있어요'}), el('span', {text: qs.map(q => q.store).join(', ') + ' · ' + qfmt(sum) + '원 (부가세 포함)'}), el('i', {text:'견적서 보기 ›'})]));
+  } catch (e){ box.classList.add('hidden'); }
+}
+
+// ---------- 단빈님: 견적서 만들기 ----------
+let quotes = [];
+async function renderQuotes(){
+  const list = $('formList'); list.innerHTML = '';
+  list.appendChild(el('div', {class:'stbtns', style:'grid-column:1/-1;margin:0 0 6px'}, [
+    el('button', {type:'button', text:'📄 제출 서류', onclick: renderAdmin}),
+    el('button', {type:'button', class:'on', text:'🧾 견적서'}),
+    el('button', {type:'button', text:'🔑 매장 연락처·비밀번호', onclick: renderLogins})
+  ]));
+  list.appendChild(el('button', {type:'button', class:'trbtn', style:'grid-column:1/-1;padding:14px;font-size:16px', text:'＋ 새 견적서 만들기', onclick: () => editQuote({})}));
+  const cnt = el('div', {class:'grp', style:'grid-column:1/-1'}, [el('b', {text:'불러오는 중…'})]);
+  const box = el('div', {class:'forms', style:'grid-column:1/-1'});
+  list.appendChild(cnt); list.appendChild(box);
+  try { quotes = await run('listQuotes', CONFIG.adminKey); if (!subs.length) subs = await run('listSubmissions', CONFIG.adminKey).catch(() => []); }
+  catch (e){ cnt.innerHTML = ''; cnt.appendChild(el('b', {text:(e && e.message) || '불러오지 못했어요.'})); return; }
+  cnt.innerHTML = ''; cnt.appendChild(el('b', {text:'견적서 ' + quotes.length + '장'})); cnt.appendChild(el('span', {text:'입금 대기 ' + quotes.filter(q => q.payStatus !== '결제 완료').length + '장'}));
+  quoteCards(box, quotes, editQuote);
+}
+async function openQuoteFor(store, formTitle){
+  try { quotes = await run('listQuotes', CONFIG.adminKey); } catch (e){}
+  const ex = quotes.filter(q => q.store === store && q.payStatus !== '결제 완료')[0];
+  editQuote(ex || {store, items: [{name: formTitle, qty: 1, price: ''}]});
+}
+function editQuote(q){
+  q = JSON.parse(JSON.stringify(q || {}));
+  q.items = (q.items && q.items.length) ? q.items : [{name:'', qty:1, price:''}];
+  const wrap = el('div', {class:'sheet', role:'dialog', 'aria-modal':'true'});
+  const close = () => wrap.remove();
+  const stores = [...new Set(subs.map(x => x.store).filter(Boolean))];
+  const dlist = el('datalist', {id:'qStores'}, stores.map(n => el('option', {value:n})));
+  const st = el('input', {type:'text', list:'qStores', placeholder:'매장명', value: q.store || ''});
+  const pj = el('input', {type:'text', placeholder:'프로젝트 (예: 온라인 마케팅)', value: q.project || '온라인 마케팅'});
+  const memo = el('textarea', {placeholder:'메모 (매장에도 보여요 · 예: 12월 먹스타 4팀 기준)', style:'min-height:60px'}); memo.value = q.memo || '';
+  const rowsBox = el('div', {class:'qrows'});
+  const sumBox = el('div', {class:'qsum'});
+  const msg = el('div', {class:'help', style:'margin:8px 0 0'});
+  const chips = el('div', {class:'stbtns', style:'margin:6px 0 0'});
+  const num = v => Number(String(v || '').replace(/[^0-9]/g, '')) || 0;
+  const calc = () => { const sup = q.items.reduce((a, it) => a + Math.max(1, num(it.qty)) * num(it.price), 0); const vat = Math.round(sup * 0.1);
+    sumBox.innerHTML = ''; [['금액 합계 (공급가액)', sup], ['부가세 10%', vat], ['합계 (부가세 포함)', sup + vat]].forEach(([k, v], i) => sumBox.appendChild(el('div', {class: i === 2 ? 'qtot' : ''}, [el('span', {text:k}), el('b', {text: qfmt(v) + '원'})]))); };
+  const drawRows = () => { rowsBox.innerHTML = '';
+    rowsBox.appendChild(el('div', {class:'qrow qhead'}, ['내용', '수량', '단가 (공급가)', ''].map(t => el('span', {text:t}))));
+    q.items.forEach((it, i) => {
+      const n = el('input', {type:'text', placeholder:'예) 카카오맵 리뷰 50건', value: it.name || ''}); n.oninput = () => { it.name = n.value; };
+      const c = el('input', {type:'text', inputmode:'numeric', value: it.qty || 1}); c.oninput = () => { c.value = c.value.replace(/[^0-9]/g, ''); it.qty = c.value; calc(); };
+      const p = el('input', {type:'text', inputmode:'numeric', placeholder:'원', value: it.price ? qfmt(it.price) : ''}); p.oninput = () => { const d = p.value.replace(/[^0-9]/g, ''); p.value = d ? qfmt(d) : ''; it.price = d; calc(); };
+      const x = el('button', {type:'button', class:'qx', text:'✕', onclick: () => { q.items.splice(i, 1); if (!q.items.length) q.items.push({name:'', qty:1, price:''}); drawRows(); calc(); }});
+      rowsBox.appendChild(el('div', {class:'qrow'}, [n, c, p, x]));
+    });
+    rowsBox.appendChild(el('button', {type:'button', class:'ghostbtn', text:'＋ 줄 추가', onclick: () => { q.items.push({name:'', qty:1, price:''}); drawRows(); }}));
+  };
+  const drawChips = () => { chips.innerHTML = ''; const forms = [...new Set(subs.filter(x => x.store === st.value.trim()).map(x => x.form))];
+    if (forms.length) chips.appendChild(el('span', {class:'muted', text:'이 매장이 신청한 것:'}));
+    forms.forEach(f => chips.appendChild(el('button', {type:'button', class:'ghost', text:'＋ ' + f, onclick: () => { const e = q.items.filter(i => !i.name && !num(i.price))[0]; if (e) e.name = f; else q.items.push({name:f, qty:1, price:''}); drawRows(); }}))); };
+  st.addEventListener('input', drawChips);
+  const save = async () => {
+    msg.textContent = '저장 중…';
+    try { const r = await run('saveQuote', CONFIG.adminKey, {id: q.id, store: st.value, project: pj.value, items: q.items, memo: memo.value, date: q.date});
+      Object.assign(q, r); msg.textContent = '✅ 저장했어요. 매장 "보낸 서류 확인"과 첫 화면에 견적서가 떴어요. 카톡으로도 알려주세요.'; drawStatus(); }
+    catch (e){ msg.textContent = (e && e.message) || '저장하지 못했어요.'; }
+  };
+  const stBox = el('div', {class:'stbtns', style:'margin:8px 0 0'});
+  const setSt = async (field, value) => { if (!q.id){ msg.textContent = '먼저 저장해주세요.'; return; }
+    try { await run('setQuoteStatus', CONFIG.adminKey, q.id, field, value); if (field === 'pay') q.payStatus = value; else q.tax = value; drawStatus(); msg.textContent = '✅ 바꿨어요. 매장 화면에도 바로 보여요.'; }
+    catch (e){ msg.textContent = (e && e.message) || '바꾸지 못했어요.'; } };
+  const drawStatus = () => { stBox.innerHTML = ''; if (!q.id) return;
+    stBox.appendChild(el('button', {type:'button', class: q.payStatus === '결제 완료' ? 'on' : '', text: q.payStatus === '결제 완료' ? '✅ 입금 확인됨 (취소하려면 누르기)' : '💰 입금 확인 (결제 완료)', onclick: () => setSt('pay', q.payStatus === '결제 완료' ? '결제 요청' : '결제 완료')}));
+    stBox.appendChild(el('button', {type:'button', class: q.tax === '발행 완료' ? 'on' : '', text: q.tax === '발행 완료' ? '🧾 세금계산서 발행됨' : '🧾 세금계산서 발행 완료', onclick: () => setSt('tax', q.tax === '발행 완료' ? '발행 예정' : '발행 완료')}));
+    stBox.appendChild(el('button', {type:'button', text:'👀 매장 화면 미리보기', onclick: () => openQuote(Object.assign({}, q, {items: q.items.map(it => Object.assign({}, it, {qty: Math.max(1, num(it.qty)), price: num(it.price), amount: Math.max(1, num(it.qty)) * num(it.price)}))}))}));
+    stBox.appendChild(el('button', {type:'button', class:'delq', text:'🗑 삭제', onclick: async () => { if (!confirm(q.store + ' 견적서를 지울까요? 매장 화면에서도 사라져요.')) return; try { await run('deleteQuote', CONFIG.adminKey, q.id); close(); renderQuotes(); } catch (e){ msg.textContent = (e && e.message) || '지우지 못했어요.'; } }}));
+  };
+  drawRows(); calc(); drawChips(); drawStatus();
+  wrap.appendChild(el('div', {class:'panel'}, [
+    el('div', {class:'head'}, [el('h2', {text: q.id ? '견적서 고치기' : '새 견적서'}), el('p', {text: q.id ? q.id + ' · ' + (q.date || '') : '저장하면 매장 화면에 결제 요청으로 떠요'})]),
+    el('div', {class:'body'}, [
+      el('div', {class:'lb', text:'매장명 · 프로젝트'}), st, dlist, el('div', {style:'height:8px'}), pj, chips,
+      el('div', {class:'lb', style:'margin-top:16px', text:'상품 (여러 개면 줄을 추가하세요)'}), rowsBox, sumBox,
+      el('div', {class:'lb', style:'margin-top:14px', text:'메모'}), memo, stBox, msg
+    ]),
+    el('div', {class:'foot'}, [el('button', {type:'button', class:'edit', text:'닫기', onclick: () => { close(); if (window.qReload) window.qReload(); }}), el('button', {type:'button', class:'go', text: q.id ? '💾 저장' : '💳 저장 · 결제 요청', onclick: save})])
+  ]));
+  document.body.appendChild(wrap);
+}
+
 // ---------- 카카오톡 상담 버튼 (나중에 애즈팜 카카오 채널 생기면 주소만 바꾸면 됨) ----------
 const KAKAO = { price: '', talk: '' };
 function renderKakao(){
@@ -352,7 +539,7 @@ function renderHome(){
   const nt = $('notice'); nt.innerHTML = '';
   (CONFIG.notice || []).forEach(t => nt.appendChild(typeof t === 'string' ? el('p', {text:t}) : el('p', {text:t.text, class: t.red ? 'red' : (t.bold ? 'b' : '')})));
   nt.classList.toggle('hidden', !(CONFIG.notice || []).length);
-  renderDeck(); renderKakao();
+  renderDeck(); renderKakao(); loadQuoteBanner();
   const list = $('formList'); list.innerHTML = '';
   document.querySelector('#home .pick').classList.remove('hidden');
   const card = f => el('button', {class:'form-card' + (f.wide ? ' wide' : ''), type:'button', onclick:() => openForm(f.id)}, [
@@ -1110,6 +1297,7 @@ $('backBtn').addEventListener('click', goBack);
 $('barBack').addEventListener('click', goBack);
 $('homeBtn').addEventListener('click', renderHome);
 $('againBtn').addEventListener('click', () => openForm(current.id));
+$('mineBtn2').addEventListener('click', () => renderMine());
 $('theForm').addEventListener('input', e => { const b = e.target.closest('.field'); if (b) clearErr(b.dataset.key); });
 
 
@@ -1145,7 +1333,7 @@ function payBox(s){
 function subCard(s){
   return el('button', {class:'form-card', type:'button', onclick:() => openSub(s)}, [
     el('div', {class:'ic', text: s.icon || '📝'}),
-    el('div', null, [el('b', null, [document.createTextNode(s.store || '(매장명 없음)'), s.status !== undefined || s.id ? stBadge(s.status) : null, payBadge(s)]), el('span', {text: (CONFIG.isAdmin && CONFIG.adminMode && fold.map[s.store] ? '📁 ' + fold.map[s.store] + ' · ' : '') + s.form + ' · ' + (s.time || '')})]),
+    el('div', null, [el('b', null, [document.createTextNode(s.store || '(매장명 없음)'), s.status !== undefined || s.id ? stBadge(s.status) : null]), el('span', {text: (CONFIG.isAdmin && CONFIG.adminMode && fold.map[s.store] ? '📁 ' + fold.map[s.store] + ' · ' : '') + s.form + ' · ' + (s.time || '')})]),
     el('div', {class:'arr', text:'›'})
   ]);
 }
@@ -1160,12 +1348,13 @@ async function saveFold(next){
 }
 async function renderAdmin(){
   $('siteTitle').textContent = '제출된 서류 보기'; document.title = '제출된 서류 보기';
-  $('notice').classList.add('hidden'); $('deck').classList.add('hidden'); $('kakaoBox').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
+  $('notice').classList.add('hidden'); $('deck').classList.add('hidden'); $('kakaoBox').classList.add('hidden'); $('quoteBanner').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
   const list = $('formList'); list.innerHTML = '';
   show('home');
   if (!CONFIG.isAdmin){ list.appendChild(el('div', {class:'gate'}, [el('b', {text:'🔒 단빈님 전용 링크로 열어주세요.'})])); return; }
   list.appendChild(el('div', {class:'stbtns', style:'grid-column:1/-1;margin:0 0 6px'}, [
     el('button', {type:'button', class:'on', text:'📄 제출 서류'}),
+    el('button', {type:'button', text:'🧾 견적서', onclick: renderQuotes}),
     el('button', {type:'button', text:'🔑 매장 연락처·비밀번호', onclick: renderLogins})
   ]));
   const q = el('input', {type:'text', placeholder:'매장명·양식으로 찾기', class:'adminq'});
@@ -1262,26 +1451,9 @@ async function openSub(s){
       }); };
     drawF();
     dl.appendChild(el('dt', {text:'매장 폴더 (단빈님만 보여요 · 이 매장 서류 전부 같이 옮겨져요)'})); dl.appendChild(fx);
-    // 결제 요청 (단빈님이 금액 적고 누르면 매장 '보낸 서류 확인'에 계좌와 함께 보임)
-    const pa = el('input', {type:'text', inputmode:'numeric', placeholder:'금액 (원)', value: s.payAmount ? Number(s.payAmount).toLocaleString('ko-KR') : ''});
-    pa.addEventListener('input', () => { const d = pa.value.replace(/[^0-9]/g, ''); pa.value = d ? Number(d).toLocaleString('ko-KR') : ''; });
-    const pmsg = el('div', {class:'help', style:'margin:6px 0 0'});
-    const pbx = el('div', {class:'stbtns', style:'margin:8px 0 0'});
-    const setPay = async (st) => {
-      pmsg.textContent = '저장 중…';
-      try { const r = await run('setPayment', CONFIG.adminKey, s.sheet, s.row, s.id || '', pa.value, st); s.payAmount = r.payAmount; s.payStatus = r.payStatus; drawP();
-        pmsg.textContent = st === '결제 요청' ? '✅ 매장 화면에 결제 요청(' + won(s.payAmount) + ')이 떴어요. 카톡으로도 알려주세요.' : st === '결제 완료' ? '✅ 결제 완료로 바꿨어요.' : '결제 요청을 취소했어요.';
-        if (window.redrawAdmin) window.redrawAdmin(); }
-      catch (e){ pmsg.textContent = (e && e.message) || '저장하지 못했어요.'; }
-    };
-    const drawP = () => { pbx.innerHTML = '';
-      [['결제 요청', '💳 결제 요청 보내기'], ['결제 완료', '✅ 입금 확인 (결제 완료)'], ['', '취소']].forEach(([st, label]) =>
-        pbx.appendChild(el('button', {type:'button', class: (s.payStatus || '') === st && st ? 'on' : '', text: label, onclick: () => setPay(st)})));
-    };
-    drawP();
-    dl.appendChild(el('dt', {text:'결제 (금액 적고 결제 요청 → 매장 화면에 계좌와 함께 보여요)'}));
-    dl.appendChild(el('dd', null, [el('div', {class:'payadm'}, [pa]), pbx, pmsg]));
-  } else if (s.status || s.id){ const pbox = payBox(s); if (pbox) dl.appendChild(pbox); add('진행 상태', el('dd', null, [stBadge(s.status), payBadge(s)])); }
+    dl.appendChild(el('dt', {text:'결제 (매장별 견적서로 묶어서 보내요)'}));
+    dl.appendChild(el('dd', null, [el('button', {type:'button', class:'trbtn', style:'padding:11px 16px', text:'🧾 이 매장 견적서 만들기 / 열기', onclick: () => { close(); openQuoteFor(s.store, s.form); }})]));
+  } else if (s.status || s.id){ add('진행 상태', el('dd', null, [stBadge(s.status)])); }
   s.fields.forEach(([k, v]) => add(k, linkOrText(v)));
   const ph = el('div', {class:'thumbs'});
   const phInfo = el('dd', {text: s.folderId ? '사진 불러오는 중…' : '사진 없음'});
@@ -1312,6 +1484,7 @@ async function renderLogins(){
   const list = $('formList'); list.innerHTML = '';
   list.appendChild(el('div', {class:'stbtns', style:'grid-column:1/-1;margin:0 0 6px'}, [
     el('button', {type:'button', text:'📄 제출 서류', onclick: renderAdmin}),
+    el('button', {type:'button', text:'🧾 견적서', onclick: renderQuotes}),
     el('button', {type:'button', class:'on', text:'🔑 매장 연락처·비밀번호'})
   ]));
   const q = el('input', {type:'text', placeholder:'매장명·연락처로 찾기', class:'adminq'});
@@ -1386,10 +1559,16 @@ function subCards(box, items){
 }
 function renderMine(){
   show('home');
-  $('notice').classList.add('hidden'); $('deck').classList.add('hidden'); $('kakaoBox').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
+  $('notice').classList.add('hidden'); $('deck').classList.add('hidden'); $('kakaoBox').classList.add('hidden'); $('quoteBanner').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
   const list = $('formList'); list.innerHTML = '';
   list.appendChild(el('button', {class:'back', type:'button', style:'grid-column:1/-1;text-align:left', text:'‹ 양식 목록', onclick:() => { $('notice').classList.remove('hidden'); document.querySelector('#home .pick').classList.remove('hidden'); renderHome(); }}));
   const mine = myLocal();
+  const qhead = el('div', {class:'grp hidden'}, [el('b', {text:'💳 견적서 · 결제'}), el('span', {text:'눌러서 견적서 보기'})]);
+  const qbox = el('div', {class:'forms', style:'grid-column:1/-1'});
+  list.appendChild(qhead); list.appendChild(qbox);
+  const showQ = qs => { if (!qs || !qs.length) return; qhead.classList.remove('hidden'); quoteCards(qbox, qs); };
+  const lids = mine.map(m => m.id).filter(Boolean);
+  if (lids.length) run('quotesForIds', lids).then(showQ).catch(() => {});
   list.appendChild(el('div', {class:'grp'}, [el('b', {text:'이 폰에서 보낸 서류 ' + mine.length + '건'}), el('span', {text:'최신순'})]));
   const box1 = el('div', {class:'forms', style:'grid-column:1/-1'}); list.appendChild(box1);
   if (mine.length){
@@ -1415,6 +1594,7 @@ function renderMine(){
       const r = await run('mySubmissions', inp.value, pin.value);
       st.textContent = r.length ? r.length + '건을 찾았어요.' : '맞는 내역을 찾지 못했어요. 기본 정보에 적으신 연락처·비밀번호인지 확인해주세요.';
       subCards(box2, r);
+      if (r.length) run('myQuotes', inp.value, pin.value).then(showQ).catch(() => {});
     } catch (e){ if (!codeExpired(e)) st.textContent = (e && e.message) || '찾지 못했어요. 잠시 후 다시 해주세요.'; }
     finally { btn.disabled = false; }
   };
