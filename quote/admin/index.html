@@ -93,6 +93,9 @@ input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--pu)
 .admin-only{display:none}body.admin .admin-only{display:block}body.admin .owner-only{display:none!important}
 </style>
 <main>
+<!--ADM--><div class="sbar admin-only" id="sheetBar"><span><b>단가표 시트</b> <small id="sbSt">불러오는 중…</small></span><span class="sbb"><a class="hidden" id="sbOpen" target="_blank" rel="noopener">시트 열기</a><button type="button" id="sbReload">다시 불러오기</button></span></div>
+<style>.sbar{display:none;max-width:760px;margin:12px auto 0;padding:10px 14px;border:1px dashed var(--line);border-radius:14px;background:var(--card);font-size:14px;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}body.admin .sbar{display:flex}.sbar small{color:var(--mute);font-size:13px}.sbb{display:flex;gap:6px}.sbb a,.sbb button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink);text-decoration:none;cursor:pointer;min-height:34px;display:inline-flex;align-items:center}</style><!--/ADM-->
+
   <div class="mtab" role="group" aria-label="견적 만드는 방법"><button data-m="diag" aria-pressed="true">진단으로 만들기<small>질문에 답하면 맞는 상품을 골라드려요</small></button><button data-m="pick" aria-pressed="false">상품 직접 고르기<small>원하는 상품을 직접 골라요</small></button></div>
   <section class="hidden" id="pickSec">
     <p class="no">상품 직접 고르기</p>
@@ -453,6 +456,7 @@ const BASE=[
 ];
 const KEY='adsfarmQuotePrices_v1';
 let P=JSON.parse(JSON.stringify(BASE));
+const BRAND='adsfarm';let PSRC=null;
 
 
 const S={};
@@ -985,17 +989,34 @@ if($('priceFab'))$('priceFab').addEventListener('click',async()=>{
 ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')ov.classList.remove('on')});
 
-history.replaceState({v:'d',s:0},'');const SEC={"s":"fBs/RDO02EjVPORr3cIwvw==","i":"fIdAb0PKZ8lP466E","c":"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"};
+
+// ===== 단가표: 구글 시트에서 불러오기 (시트를 고치면 1분 안에 반영) =====
+function applyPrices(items){const m={};items.forEach(x=>m[x.id]=x);
+  [BASE,P].forEach(arr=>{for(let i=arr.length-1;i>=0;i--){const p=arr[i],x=m[p.id];if(!x)continue;
+    if(x.use===false){arr.splice(i,1);continue}
+    ['name','unit','pt'].forEach(k=>{if(x[k])p[k]=x[k]});
+    if(!p.neg&&'price' in x)p.price=x.price;if(p.neg&&x.nb)p.nb=x.nb;
+    ['own','cost','ownCost','costNote','vendor','margin'].forEach(k=>{if(k in x)p[k]=x[k]===''?null:x[k]})}})}
+async function loadPrices(pw){const st=$('sbSt');if(st)st.textContent='불러오는 중…';
+  try{const r=await run('quotePrices',BRAND,pw||'');if(!r||!r.items||!r.items.length)throw 0;PSRC=r;applyPrices(r.items);
+    if(st)st.textContent=r.updated+' 수정본 반영 · 시트를 고치면 1분 안에 바뀌어요';
+    if($('sbOpen')&&r.url){$('sbOpen').href=r.url;$('sbOpen').classList.remove('hidden')}
+    try{ptable()}catch(e){}
+    if(typeof pmode!='undefined'&&pmode=='pick'){if(typeof renderPick=='function'){renderPick();drawPick()}}else if(cur==STEPS.length-1&&!SHARED_ON)render();
+  }catch(e){if(st)st.textContent='시트를 못 불러와서 저장된 가격으로 보여드려요'}}
+if($('sbReload'))$('sbReload').addEventListener('click',()=>{let pw='';try{pw=localStorage.getItem(BRAND+'StaffPw')||''}catch(e){}loadPrices(pw)});
+history.replaceState({v:'d',s:0},'');const SEC={"s":"5Ylg0+N8n3j37BXvPLfNrQ==","i":"Kbj47HtlKr/SCDS2","c":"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"};
 const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function unlock(pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SEC.s),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
   const out=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(SEC.i)},key,b64(SEC.c));const d=JSON.parse(new TextDecoder().decode(out));
   [P,BASE].forEach(arr=>arr.forEach(p=>{if(d[p.id])Object.assign(p,d[p.id])}));}
-async function tryOpen(pw,quiet){try{await unlock(pw);try{localStorage.setItem('adsfarmStaffPw',pw)}catch(e){}$('lock').remove();ptable();if(typeof pmode!='undefined'&&pmode=='pick'){renderPick();drawPick()}else render();return true}
+async function tryOpen(pw,quiet){try{await unlock(pw);try{localStorage.setItem('adsfarmStaffPw',pw)}catch(e){}$('lock').remove();loadPrices(pw);ptable();if(typeof pmode!='undefined'&&pmode=='pick'){renderPick();drawPick()}else render();return true}
   catch(e){if(!quiet)$('lockMsg').textContent='비밀번호가 맞지 않아요.';return false}}
 $('lockF').addEventListener('submit',e=>{e.preventDefault();tryOpen($('lockPw').value.trim())});
 go(0,false);let saved='';try{saved=localStorage.getItem('adsfarmStaffPw')||''}catch(e){}if(saved)tryOpen(saved,true);else $('lockPw').focus();
 
+if(!SHARED&&!$('lock'))loadPrices('');
 }
 </script>
 <div id="ld" class="hidden"><div class="bx"><div class="sp"></div><b>잠시만 기다려주세요</b><p>매장을 분석 중입니다!</p><small id="ldStep">매장 정보를 찾고 있어요</small></div></div>
