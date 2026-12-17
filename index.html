@@ -201,7 +201,12 @@
   .qdoc .qsum,.qsum{margin-top:12px;display:flex;flex-direction:column;gap:6px}
   .qsum div{display:flex;justify-content:space-between;font-size:14px;color:var(--sub)}.qsum b{color:var(--ink)}
   .qsum .qtot{border-top:1px solid var(--line);padding-top:8px;font-size:16px;color:var(--ink);font-weight:800}.qsum .qtot b{font-size:21px;color:var(--pt)}
-  .qdate{text-align:right;font-size:13px;color:var(--sub);margin-top:10px}
+  .qfoot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px}
+  .qlogo{width:84px;height:auto}
+  .qdate{text-align:right;font-size:13px;color:var(--sub)}.qdate b{color:var(--ink);margin-left:10px;font-weight:600}
+  .qsum .qdisc b{color:#c0392b}
+  .qshare{max-width:640px;margin:0 auto;padding:18px 14px 40px}
+  .qshare .qbtns{display:flex;gap:8px;margin-top:12px}.qshare .qbtns button{flex:1;padding:13px;border-radius:12px;font:inherit;font-weight:800;cursor:pointer;border:1px solid var(--pt);background:#fff;color:var(--pt)}.qshare .qbtns button.go{background:var(--pt);color:#fff}
   .qmemo{background:#f6f3ec;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:10px;white-space:pre-line}
   .qacc{margin-top:14px;border:2px solid var(--brown);background:#fffaf2;border-radius:12px;padding:12px 14px}.qacc.done{border-color:#7aa35a;background:#f4f9ef}
   .qacc1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.qacc1 span{font-size:13px;color:var(--sub)}.qacc1 b{font-size:16px}
@@ -219,7 +224,7 @@
   .ghostbtn{border:1px dashed var(--line);background:#fff;border-radius:10px;padding:10px;font:inherit;font-weight:700;color:var(--sub);cursor:pointer;margin-top:4px}
   .stbtns .delq{color:var(--err)}
   .sheet .body > .lb{font-weight:800;font-size:14px;margin:0 0 6px}
-  @media print{body *{visibility:hidden}.qsheet .qdoc,.qsheet .qdoc *{visibility:visible}.qsheet .qdoc{position:absolute;left:0;top:0;width:100%;border:0}.qcp{display:none}}
+  @media print{body *{visibility:hidden}.qsheet .qdoc,.qsheet .qdoc *{visibility:visible}.qsheet .qdoc{position:absolute;left:0;top:0;width:100%;border:0}.qcp,.qbtns{display:none}}
   /* ---- 결제 ---- */
   .form-card span.pb,.pb{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle;white-space:nowrap}
   .form-card span.pb-req,.pb-req{background:#fff1dc;color:#9a5b00}
@@ -364,6 +369,13 @@ function show(id){
 const QSTEPS = ['견적 확인', '입금', '결제 완료', '세금계산서 발행'];
 const qStep = q => q.tax === '발행 완료' ? 4 : q.payStatus === '결제 완료' ? 3 : 1;
 const qfmt = n => Number(n || 0).toLocaleString('ko-KR');
+const fmtKDate = d => { const m = String(d || '').match(/(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? m[1] + '년 ' + Number(m[2]) + '월 ' + Number(m[3]) + '일' : (d || ''); };
+const quoteUrl = t => location.origin + location.pathname + '?q=' + encodeURIComponent(t);
+function shareQuote(q, btn){
+  const url = quoteUrl(q.token);
+  if (navigator.share) navigator.share({title: q.store + ' 견적서 · 애즈팜', text: q.store + ' 견적서예요 (' + qfmt(q.total) + '원, 부가세 포함)', url}).catch(() => {});
+  else copyText(url, btn);
+}
 function quoteDoc(q){
   const P = CONFIG.pay || {};
   const rows = (q.items || []).map((it, i) => el('tr', null, [el('td', {text: String(i + 1)}), el('td', {class:'qn', text: it.name}), el('td', {text: qfmt(it.qty)}), el('td', {text: qfmt(it.price)}), el('td', {class:'qa', text: qfmt(it.amount)})]));
@@ -377,12 +389,15 @@ function quoteDoc(q){
       el('div', {class:'qmeta'}, [el('div', null, [el('span', {text:'Company.'}), el('b', {text:'[ ' + q.store + ' ]'})]), el('div', null, [el('span', {text:'Project.'}), el('b', {text:'[ ' + (q.project || '온라인 마케팅') + ' ]'})])])
     ]),
     el('table', {class:'qtb'}, [el('thead', null, [el('tr', null, ['구분', '내용', '수량', '단가', '금액'].map(t => el('th', {text:t})))]), el('tbody', null, rows)]),
-    el('div', {class:'qsum'}, [
-      el('div', null, [el('span', {text:'금액 합계 (공급가액)'}), el('b', {text: qfmt(q.supply) + '원'})]),
+    el('div', {class:'qsum'}, (q.discount ? [
+      el('div', null, [el('span', {text:'금액 합계'}), el('b', {text: qfmt(q.supply) + '원'})]),
+      el('div', {class:'qdisc'}, [el('span', {text:'할인'}), el('b', {text: '- ' + qfmt(q.discount) + '원'})]),
+      el('div', null, [el('span', {text:'공급가액 (할인 후)'}), el('b', {text: qfmt(q.supply - q.discount) + '원'})])
+    ] : [el('div', null, [el('span', {text:'금액 합계 (공급가액)'}), el('b', {text: qfmt(q.supply) + '원'})])]).concat([
       el('div', null, [el('span', {text:'부가세 10%'}), el('b', {text: qfmt(q.vat) + '원'})]),
       el('div', {class:'qtot'}, [el('span', {text:'합계 (부가세 포함)'}), el('b', {text: qfmt(q.total) + '원'})])
-    ]),
-    el('div', {class:'qdate', text:'발행일  ' + (q.date || '')}),
+    ])),
+    el('div', {class:'qfoot'}, [el('img', {class:'qlogo', src:'img/logo.png', alt:'Ads Farm'}), el('div', {class:'qdate'}, [el('span', {text:'발행일'}), el('b', {text: fmtKDate(q.date)})])]),
     q.memo ? el('div', {class:'qmemo', text: q.memo}) : null,
     el('div', {class:'qacc' + (q.payStatus === '결제 완료' ? ' done' : '')}, [
       el('div', {class:'qacc1'}, [el('span', {text:'입금계좌'}), el('b', {text: (P.bank || '') + '  ' + (P.account || '')}), cp]),
@@ -397,7 +412,9 @@ function openQuote(q){
   const close = () => wrap.remove();
   wrap.appendChild(el('div', {class:'panel'}, [
     el('div', {class:'body', style:'padding-top:16px'}, [quoteDoc(q)]),
-    el('div', {class:'foot'}, [el('button', {type:'button', class:'edit', text:'닫기', onclick: close}), el('button', {type:'button', class:'go', text:'🖨 저장 · 인쇄', onclick: () => window.print()})])
+    el('div', {class:'foot'}, [el('button', {type:'button', class:'edit', text:'닫기', onclick: close}),
+      q.token ? el('button', {type:'button', class:'edit', text:'🔗 링크 공유', onclick: e => shareQuote(q, e.target)}) : null,
+      el('button', {type:'button', class:'go', text:'🖨 저장 · 인쇄', onclick: () => window.print()})])
   ]));
   wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
   document.body.appendChild(wrap);
@@ -462,13 +479,18 @@ function editQuote(q){
   const st = el('input', {type:'text', list:'qStores', placeholder:'매장명', value: q.store || ''});
   const pj = el('input', {type:'text', placeholder:'프로젝트 (예: 온라인 마케팅)', value: q.project || '온라인 마케팅'});
   const memo = el('textarea', {placeholder:'메모 (매장에도 보여요 · 예: 12월 먹스타 4팀 기준)', style:'min-height:60px'}); memo.value = q.memo || '';
+  const disc = el('input', {type:'text', placeholder:'할인 (예: 50,000 또는 10%) · 없으면 비워두세요', value: q.discount ? qfmt(q.discount) : ''});
   const rowsBox = el('div', {class:'qrows'});
   const sumBox = el('div', {class:'qsum'});
   const msg = el('div', {class:'help', style:'margin:8px 0 0'});
   const chips = el('div', {class:'stbtns', style:'margin:6px 0 0'});
   const num = v => Number(String(v || '').replace(/[^0-9]/g, '')) || 0;
-  const calc = () => { const sup = q.items.reduce((a, it) => a + Math.max(1, num(it.qty)) * num(it.price), 0); const vat = Math.round(sup * 0.1);
-    sumBox.innerHTML = ''; [['금액 합계 (공급가액)', sup], ['부가세 10%', vat], ['합계 (부가세 포함)', sup + vat]].forEach(([k, v], i) => sumBox.appendChild(el('div', {class: i === 2 ? 'qtot' : ''}, [el('span', {text:k}), el('b', {text: qfmt(v) + '원'})]))); };
+  const discOf = sup => { const t = String(disc.value || '').trim(); if (!t) return 0;
+    const v = /%/.test(t) ? Math.round(sup * (Number(t.replace(/[^0-9.]/g, '')) || 0) / 100) : num(t); return Math.min(sup, Math.max(0, v)); };
+  const calc = () => { const sup = q.items.reduce((a, it) => a + Math.max(1, num(it.qty)) * num(it.price), 0); const d = discOf(sup); const vat = Math.round((sup - d) * 0.1);
+    const rows = d ? [['금액 합계', sup], ['할인', -d], ['공급가액 (할인 후)', sup - d], ['부가세 10%', vat], ['합계 (부가세 포함)', sup - d + vat]] : [['금액 합계 (공급가액)', sup], ['부가세 10%', vat], ['합계 (부가세 포함)', sup + vat]];
+    sumBox.innerHTML = ''; rows.forEach(([k, v], i) => sumBox.appendChild(el('div', {class: i === rows.length - 1 ? 'qtot' : (v < 0 ? 'qdisc' : '')}, [el('span', {text:k}), el('b', {text: (v < 0 ? '- ' + qfmt(-v) : qfmt(v)) + '원'})]))); };
+  disc.addEventListener('input', () => { if (!/%/.test(disc.value)){ const d = disc.value.replace(/[^0-9]/g, ''); disc.value = d ? qfmt(d) : ''; } calc(); });
   const drawRows = () => { rowsBox.innerHTML = '';
     rowsBox.appendChild(el('div', {class:'qrow qhead'}, ['내용', '수량', '단가 (공급가)', ''].map(t => el('span', {text:t}))));
     q.items.forEach((it, i) => {
@@ -486,7 +508,8 @@ function editQuote(q){
   st.addEventListener('input', drawChips);
   const save = async () => {
     msg.textContent = '저장 중…';
-    try { const r = await run('saveQuote', CONFIG.adminKey, {id: q.id, store: st.value, project: pj.value, items: q.items, memo: memo.value, date: q.date});
+    const sup0 = q.items.reduce((a, it) => a + Math.max(1, num(it.qty)) * num(it.price), 0);
+    try { const r = await run('saveQuote', CONFIG.adminKey, {id: q.id, store: st.value, project: pj.value, items: q.items, memo: memo.value, date: q.date, discount: discOf(sup0)});
       Object.assign(q, r); msg.textContent = '✅ 저장했어요. 매장 "보낸 서류 확인"과 첫 화면에 견적서가 떴어요. 카톡으로도 알려주세요.'; drawStatus(); }
     catch (e){ msg.textContent = (e && e.message) || '저장하지 못했어요.'; }
   };
@@ -498,6 +521,9 @@ function editQuote(q){
     stBox.appendChild(el('button', {type:'button', class: q.payStatus === '결제 완료' ? 'on' : '', text: q.payStatus === '결제 완료' ? '✅ 입금 확인됨 (취소하려면 누르기)' : '💰 입금 확인 (결제 완료)', onclick: () => setSt('pay', q.payStatus === '결제 완료' ? '결제 요청' : '결제 완료')}));
     stBox.appendChild(el('button', {type:'button', class: q.tax === '발행 완료' ? 'on' : '', text: q.tax === '발행 완료' ? '🧾 세금계산서 발행됨' : '🧾 세금계산서 발행 완료', onclick: () => setSt('tax', q.tax === '발행 완료' ? '발행 예정' : '발행 완료')}));
     stBox.appendChild(el('button', {type:'button', text:'👀 매장 화면 미리보기', onclick: () => openQuote(Object.assign({}, q, {items: q.items.map(it => Object.assign({}, it, {qty: Math.max(1, num(it.qty)), price: num(it.price), amount: Math.max(1, num(it.qty)) * num(it.price)}))}))}));
+    stBox.appendChild(el('button', {type:'button', text:'🔗 견적서 링크 복사', onclick: async e => { const b = e.target;
+      try { if (!q.token) q.token = await run('quoteLink', CONFIG.adminKey, q.id); copyText(quoteUrl(q.token), b); msg.textContent = '🔗 링크를 복사했어요. 카톡에 붙여넣으면 매장이 바로 견적서를 볼 수 있어요.'; }
+      catch (er){ msg.textContent = (er && er.message) || '링크를 만들지 못했어요.'; } }}));
     stBox.appendChild(el('button', {type:'button', class:'delq', text:'🗑 삭제', onclick: async () => { if (!confirm(q.store + ' 견적서를 지울까요? 매장 화면에서도 사라져요.')) return; try { await run('deleteQuote', CONFIG.adminKey, q.id); close(); renderQuotes(); } catch (e){ msg.textContent = (e && e.message) || '지우지 못했어요.'; } }}));
   };
   drawRows(); calc(); drawChips(); drawStatus();
@@ -505,7 +531,8 @@ function editQuote(q){
     el('div', {class:'head'}, [el('h2', {text: q.id ? '견적서 고치기' : '새 견적서'}), el('p', {text: q.id ? q.id + ' · ' + (q.date || '') : '저장하면 매장 화면에 결제 요청으로 떠요'})]),
     el('div', {class:'body'}, [
       el('div', {class:'lb', text:'매장명 · 프로젝트'}), st, dlist, el('div', {style:'height:8px'}), pj, chips,
-      el('div', {class:'lb', style:'margin-top:16px', text:'상품 (여러 개면 줄을 추가하세요)'}), rowsBox, sumBox,
+      el('div', {class:'lb', style:'margin-top:16px', text:'상품 (여러 개면 줄을 추가하세요)'}), rowsBox,
+      el('div', {class:'lb', style:'margin-top:12px', text:'할인'}), disc, sumBox,
       el('div', {class:'lb', style:'margin-top:14px', text:'메모'}), memo, stBox, msg
     ]),
     el('div', {class:'foot'}, [el('button', {type:'button', class:'edit', text:'닫기', onclick: () => { close(); if (window.qReload) window.qReload(); }}), el('button', {type:'button', class:'go', text: q.id ? '💾 저장' : '💳 저장 · 결제 요청', onclick: save})])
@@ -1696,7 +1723,23 @@ function renderMine(){
   window.scrollTo(0, 0);
 }
 function setConfig(c){ CONFIG = c; FORMS = c.forms || []; COMMON = c.common || []; }
+// 공유 링크(?q=…)로 들어오면 견적서 한 장만 보여줌 (입장 코드 없이)
+const Q_PARAM = new URLSearchParams(location.search).get('q') || '';
+async function renderSharedQuote(){
+  const wrap = document.querySelector('.wrap'); wrap.innerHTML = '';
+  const box = el('div', {class:'qshare qsheet'}, [el('div', {class:'gate'}, [el('b', {text:'견적서 불러오는 중…'})])]);
+  wrap.appendChild(box);
+  try {
+    const q = await run('quoteByToken', Q_PARAM);
+    CONFIG = CONFIG || {}; CONFIG.pay = q.pay || CONFIG.pay;
+    document.title = q.store + ' 견적서 · 애즈팜';
+    box.innerHTML = '';
+    box.appendChild(quoteDoc(q));
+    box.appendChild(el('div', {class:'qbtns'}, [el('button', {type:'button', text:'🔗 링크 공유', onclick: e => shareQuote(q, e.target)}), el('button', {type:'button', class:'go', text:'🖨 저장 · 인쇄', onclick: () => window.print()})]));
+  } catch (e){ box.innerHTML = ''; box.appendChild(el('div', {class:'gate'}, [el('b', {text:(e && e.message) || '견적서를 불러오지 못했어요.'})])); }
+}
 async function boot(){
+  if (Q_PARAM) return renderSharedQuote();
   // 지난번 설정을 먼저 보여주고(빠르게), 서버에서 최신 설정을 받아 바뀌었으면 다시 그림
   let cached = null;
   if (!ADMIN_PARAM){ try { cached = JSON.parse(localStorage.getItem('af_cfg') || 'null'); } catch (e){} }
