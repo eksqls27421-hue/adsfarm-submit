@@ -296,6 +296,13 @@
   .dtag{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;color:#8a5a00;background:#fff1c7;border-radius:999px;padding:1px 8px;vertical-align:2px}
   .delsub{border:1.5px solid #e2a4a4;background:#fff5f5;color:#b42318;border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
   .delsub:disabled{opacity:.6}
+  .qcta{display:block;position:relative;overflow:hidden;text-decoration:none;background:linear-gradient(135deg,#f4f8e6 0%,#e4efc4 100%);border:1.5px solid #c5d896;border-radius:18px;padding:18px 18px 16px;margin:0 0 14px;color:#2c3a17}
+  .qcta::after{content:'🌱';position:absolute;right:14px;top:10px;font-size:34px;opacity:.9}
+  .qcta .qtag{display:inline-block;background:#fff;border:1px solid #c5d896;color:#4d6b1f;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+  .qcta b{display:block;font-size:19px;line-height:1.35;margin-bottom:4px;padding-right:44px}
+  .qcta .qsub{display:block;font-size:14.5px;line-height:1.5;color:#4a5634;margin-bottom:12px}
+  .qcta .qbtn{display:block;text-align:center;background:var(--pt);color:#fff;font-weight:800;font-size:16px;border-radius:12px;padding:13px 10px}
+  .qcta:active .qbtn{filter:brightness(.92)}
 </style>
 </head>
 <body>
@@ -308,6 +315,12 @@
     </header>
     <div id="quoteBanner" class="hidden"></div>
     <div class="notice" id="notice"></div>
+    <a class="qcta hidden" id="quoteCta" href="https://is.gd/adsfarmquote" target="_blank" rel="noopener">
+      <span class="qtag">무료 · 1분이면 끝</span>
+      <b>우리 가게 마케팅, 얼마면 될까?</b>
+      <span class="qsub">매장명만 넣으면 지금 필요한 마케팅과 예상 비용을 바로 알려드려요.</span>
+      <span class="qbtn">🧮 1분 만에 견적 내보기 →</span>
+    </a>
     <div class="kakao hidden" id="kakaoBox">
       <p><b>가격 · 할인 가격이 궁금하시거나 어려운 점이 있으신가요?</b><br>아래 버튼을 눌러 카카오톡으로 편하게 물어보세요.</p>
       <div class="kbtns"><a id="kTalk" target="_blank" rel="noopener">💬 카카오톡으로 문의하기</a></div>
@@ -620,7 +633,9 @@ const KAKAO = { price: 'https://pf.kakao.com/_xoxkqDX/chat', talk: 'https://pf.k
 function renderKakao(){
   const box = $('kakaoBox');
   const ok = !CONFIG.adminMode && (KAKAO.price || KAKAO.talk);
-  box.classList.toggle('hidden', !ok); if (!ok) return;
+  box.classList.toggle('hidden', !ok);
+  $('quoteCta').classList.toggle('hidden', !!CONFIG.adminMode); // 사장님 화면에만
+  if (!ok) return;
   $('kTalk').href = KAKAO.talk || KAKAO.price;
 }
 
