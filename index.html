@@ -455,7 +455,7 @@ function quoteDoc(q){
   const step = qStep(q);
   const cp = el('button', {type:'button', class:'qcp', text:'계좌 복사'}); cp.onclick = () => copyText(P.bank + ' ' + P.account, cp);
   const taxMsg = q.tax === '발행 완료' ? '세금계산서 발행을 완료했어요' + (q.taxEmail ? ' (' + q.taxEmail + ')' : '') + '.'
-    : q.taxEmail ? '입금이 확인되면 ' + q.taxEmail + ' 로 세금계산서를 발행해드려요.' : '세금계산서가 필요하시면 기본 정보(사업자등록증 · 세금계산서 이메일)를 먼저 보내주세요.';
+    : q.taxEmail ? '입금이 확인되면 ' + q.taxEmail + ' 로 세금계산서를 발행해드려요.' : '';
   return el('div', {class:'qdoc'}, [
     el('div', {class:'qtop'}, [
       el('div', null, [el('div', {class:'qeb', text:'ESTIMATE'}), el('div', {class:'qh', text:'견적서'})]),
@@ -477,7 +477,7 @@ function quoteDoc(q){
       el('div', {class:'qacc2', text:'예금주 ' + (P.holder || '') + ' · 입금자명은 매장명으로 해주세요.'})
     ]),
     el('div', {class:'qsteps'}, QSTEPS.map((t, i) => el('div', {class: i < step ? 'on' : ''}, [el('i', {text: i < step ? '✓' : String(i + 1)}), el('span', {text:t})]))),
-    el('p', {class:'qtax', text:'🧾 ' + taxMsg})
+    taxMsg ? el('p', {class:'qtax', text:'🧾 ' + taxMsg}) : null
   ]);
 }
 function openQuote(q){
