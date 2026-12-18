@@ -281,9 +281,11 @@
   .howto ol{margin:0;padding-left:20px}.howto li{font-size:14px;color:#3d3758;line-height:1.6;margin:0 0 8px;white-space:pre-line}.howto li:last-child{margin-bottom:0}
   .howto li b{color:#3f2f9a}
   /* 어르신 배려: 글씨 크게 · 양식마다 카톡 도움 · 쓰던 내용 자동 저장 */
-  .wrap{position:relative}
-  #bigBtn{position:absolute;top:16px;right:16px;border:1.5px solid var(--pt);background:#fff;color:var(--pt);border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;z-index:5}
-  #bigBtn.on{background:var(--pt);color:#fff}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .hrow .back{margin-bottom:0}
+  #formView .hrow{margin-bottom:6px}
+  .bigBtn{flex:none;border:1px solid #c9c1b2;background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;line-height:1.4}
+  .bigBtn.on{background:var(--pt);border-color:var(--pt);color:#fff}
   html.big body{zoom:1.18}
   .fhelp{display:flex;align-items:center;gap:10px;background:#fffbe0;border:1.5px solid #f3df5a;border-radius:14px;padding:12px 14px;margin:0 0 14px}
   .fhelp p{flex:1;margin:0;font-size:14.5px;line-height:1.45;color:#4a4320}.fhelp p b{display:block;color:#2b2600;font-size:15.5px}
@@ -296,11 +298,10 @@
 </head>
 <body>
 <div class="wrap">
-  <button type="button" id="bigBtn">가 글씨 크게</button>
   <!-- 홈: 양식 고르기 -->
   <section id="home">
     <header>
-      <p class="brand">ADS FARM</p>
+      <div class="hrow"><p class="brand">ADS FARM</p><button type="button" class="bigBtn">가 글씨 크게</button></div>
       <h1 id="siteTitle">애즈팜 마케팅 신청</h1>
     </header>
     <div id="quoteBanner" class="hidden"></div>
@@ -316,7 +317,7 @@
 
   <!-- 양식 작성 -->
   <section id="formView" class="hidden">
-    <button class="back" id="backBtn">‹ 양식 목록</button>
+    <div class="hrow"><button class="back" id="backBtn">‹ 양식 목록</button><button type="button" class="bigBtn">가 글씨 크게</button></div>
     <header>
       <h1 id="fTitle"></h1>
       <p id="fDesc"></p>
@@ -1594,9 +1595,9 @@ window.addEventListener('pagehide', saveDraftNow);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && !$('formView').classList.contains('hidden')) saveDraftNow(); });
 
 // ---------- 글씨 크게 보기 (이 폰에 기억) ----------
-function applyBig(on){ document.documentElement.classList.toggle('big', on); const b = $('bigBtn'); if (b){ b.classList.toggle('on', on); b.textContent = on ? '가 글씨 원래대로' : '가 글씨 크게'; } }
+function applyBig(on){ document.documentElement.classList.toggle('big', on); document.querySelectorAll('.bigBtn').forEach(b => { b.classList.toggle('on', on); b.textContent = on ? '가 글씨 원래대로' : '가 글씨 크게'; }); }
 applyBig(store('big') === '1');
-$('bigBtn').addEventListener('click', () => { const on = !document.documentElement.classList.contains('big'); store('big', on ? '1' : '0'); applyBig(on); });
+document.querySelectorAll('.bigBtn').forEach(b => b.addEventListener('click', () => { const on = !document.documentElement.classList.contains('big'); store('big', on ? '1' : '0'); applyBig(on); }));
 
 $('barBack').addEventListener('click', goBack);
 $('homeBtn').addEventListener('click', renderHome);
