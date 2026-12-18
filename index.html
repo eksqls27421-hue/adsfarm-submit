@@ -280,10 +280,23 @@
   .howto>b{display:block;font-size:16px;color:#3f2f9a;margin-bottom:8px}
   .howto ol{margin:0;padding-left:20px}.howto li{font-size:14px;color:#3d3758;line-height:1.6;margin:0 0 8px;white-space:pre-line}.howto li:last-child{margin-bottom:0}
   .howto li b{color:#3f2f9a}
+  /* 어르신 배려: 글씨 크게 · 양식마다 카톡 도움 · 쓰던 내용 자동 저장 */
+  .wrap{position:relative}
+  #bigBtn{position:absolute;top:16px;right:16px;border:1.5px solid var(--pt);background:#fff;color:var(--pt);border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;z-index:5}
+  #bigBtn.on{background:var(--pt);color:#fff}
+  html.big body{zoom:1.18}
+  .fhelp{display:flex;align-items:center;gap:10px;background:#fffbe0;border:1.5px solid #f3df5a;border-radius:14px;padding:12px 14px;margin:0 0 14px}
+  .fhelp p{flex:1;margin:0;font-size:14.5px;line-height:1.45;color:#4a4320}.fhelp p b{display:block;color:#2b2600;font-size:15.5px}
+  .fhelp a{flex:none;background:#fee500;color:#191600;font-weight:800;font-size:15px;padding:11px 14px;border-radius:12px;text-decoration:none;white-space:nowrap}
+  .draftbar{display:flex;align-items:center;gap:10px;background:var(--pt-soft);border:1.5px solid #c9d3a8;border-radius:14px;padding:12px 14px;margin:0 0 14px}
+  .draftbar p{flex:1;margin:0;font-size:14.5px;line-height:1.45;color:#2f3a1d}.draftbar p b{display:block;font-size:15.5px}
+  .draftbar button{flex:none;border:1px solid #b5c08f;background:#fff;color:var(--pt);border-radius:999px;padding:8px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+  .dtag{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;color:#8a5a00;background:#fff1c7;border-radius:999px;padding:1px 8px;vertical-align:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <button type="button" id="bigBtn">가 글씨 크게</button>
   <!-- 홈: 양식 고르기 -->
   <section id="home">
     <header>
@@ -661,7 +674,7 @@ function renderHome(){
   document.querySelector('#home .pick').classList.remove('hidden');
   const card = f => el('button', {class:'form-card' + (f.wide ? ' wide' : ''), type:'button', onclick:() => openForm(f.id)}, [
     el('div', {class:'ic', text: f.icon || '📝'}),
-    el('div', null, [el('b', {text:f.title}), f.desc ? el('span', {text:f.desc}) : null]),
+    el('div', null, [el('b', null, [document.createTextNode(f.title), hasDraft(f.id) ? el('span', {class:'dtag', text:'쓰던 내용 있음'}) : null]), f.desc ? el('span', {text:f.desc}) : null]),
     el('div', {class:'arr', text:'›'})
   ]);
   const groups = (CONFIG.groups || []).slice();
@@ -755,6 +768,10 @@ function openForm(id){
     ]);
     form.appendChild(nb);
   }
+  // 어려우시면 카톡으로 (모든 양식 맨 위)
+  if (!CONFIG.adminMode && (KAKAO.talk || KAKAO.price))
+    form.appendChild(el('div', {class:'fhelp'}, [el('p', null, [el('b', {text:'작성이 어려우세요?'}), document.createTextNode('카톡으로 사진·내용을 보내주셔도 돼요.')]),
+      el('a', {href: KAKAO.talk || KAKAO.price, target:'_blank', rel:'noopener', text:'💬 카톡 문의'})]));
   // 대행사 이용 방법 (대행사 정보 화면 맨 위)
   if (current.howto && current.howto.steps){
     const li = t => { const x = el('li'); String(t).split(/(\*\*[^*]+\*\*)/).forEach(p => { if (/^\*\*[^*]+\*\*$/.test(p)) x.appendChild(el('b', {text: p.slice(2, -2)})); else if (p) x.appendChild(document.createTextNode(p)); }); return x; };
@@ -813,6 +830,7 @@ function openForm(id){
     [['manager', a.manager], ['phone', a.phone], ['taxEmail', a.taxEmail]].forEach(([k, v]) => { const x = fm.querySelector('[name="'+k+'"]'); if (x && v) x.value = v; });
     const r = fm.querySelector('[name="billTo"][value="' + (a.billTo || '대행사') + '"]'); if (r){ r.checked = true; r.dispatchEvent(new Event('change', {bubbles:true})); } }
   updateBasicBanner();
+  restoreDraft();
   show('formView');
 }
 
@@ -1477,6 +1495,7 @@ async function send(){
         el('div', null, [el('b', {text:'🔗 매장에 직접 보낼 링크'}), el('span', {text:'사장님이 직접 작성하실 때는 이 링크를 보내주세요. 어느 대행사 소개인지 자동으로 기록돼요.'})]),
         el('div', {class:'vurl', text: url}),
         el('button', {type:'button', class:'agok', text:'🔗 매장용 링크 복사', onclick: e => copyLink(url, e.target)})])); }
+    clearDraft();
     show('doneView');
   } catch (e){
     setStatus(''); setProgress(null);
@@ -1502,12 +1521,83 @@ $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSh
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 function goBack(){
   if (busy) return;
-  const typed = Array.from($('theForm').querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea')).some(i => i.name !== '__store' && i.value.trim() && i.dataset.auto !== '1' && !(i.defaultValue && i.value === i.defaultValue))
-    || Object.keys(photos).some(k => photos[k] && photos[k].length);
-  if (typed && !confirm('작성 중인 내용이 사라집니다. 양식 목록으로 돌아갈까요?')) return;
+  // 글자는 자동 저장돼서 다시 열면 이어서 쓸 수 있음 — 사진만 다시 올려야 해서 그때만 물어봄
+  saveDraftNow();
+  const hasPhoto = Object.keys(photos).some(k => photos[k] && photos[k].length);
+  if (hasPhoto && !confirm('쓰신 글은 저장돼서 다시 열면 이어서 쓸 수 있어요.\n올리신 사진만 다시 올려주셔야 해요. 양식 목록으로 돌아갈까요?')) return;
   renderHome();
 }
 $('backBtn').addEventListener('click', goBack);
+// ---------- 쓰던 내용 자동 저장 (이 폰에만, 사진·비밀번호는 저장 안 함) ----------
+const DRAFT_DAYS = 14;
+function draftKey(id){ return 'draft_' + (id || (current && current.id)) + (AG_PARAM ? '_ag' : ''); }
+function readDraft(id){ try { const d = JSON.parse(store(draftKey(id)) || 'null'); if (d && Date.now() - (d.t || 0) < DRAFT_DAYS * 864e5) return d; } catch (e){} return null; }
+function hasDraft(id){ const d = readDraft(id); return !!(d && d.n > 0); }
+function clearDraft(){ clearTimeout(draftTimer); try { localStorage.removeItem('af_' + draftKey()); } catch (e){} }
+function collectDraft(){
+  const fm = $('theForm'); const d = {v:{}, c:{}, m:{}, n:0, t: Date.now()};
+  fm.querySelectorAll('input, textarea, select').forEach(i => {
+    if (!i.name || i.type === 'file' || i.type === 'password') return;
+    if (i.type === 'checkbox' || i.type === 'radio'){ if (i.checked){ (d.c[i.name] = d.c[i.name] || []).push(i.value); d.n++; } return; }
+    if (i.value.trim()){ d.v[i.name] = i.value; if (i.name !== '__store' && i.dataset.auto !== '1') d.n++; }
+  });
+  (current.fields || []).filter(f => f.type === 'menus').forEach(f => {
+    const rows = menuRows(f).map(r => ({name:r.name, price:r.price, en:r.en, cn:r.cn, desc:r.desc})).filter(r => r.name || r.desc);
+    if (rows.length){ d.m[f.key] = rows; d.n += rows.length; }
+  });
+  return d;
+}
+let draftTimer = null, draftLock = false;
+function saveDraftNow(){
+  if (!current || CONFIG.adminMode || draftLock || !$('theForm').children.length || $('formView').classList.contains('hidden')) return;
+  clearTimeout(draftTimer);
+  const d = collectDraft();
+  if (d.n > 0) store(draftKey(), JSON.stringify(d)); else clearDraft();
+}
+function saveDraftSoon(){ clearTimeout(draftTimer); draftTimer = setTimeout(saveDraftNow, 600); }
+function restoreDraft(){
+  const d = readDraft();
+  if (!d || !(d.n > 0) || CONFIG.adminMode) return;
+  const fm = $('theForm');
+  draftLock = true;
+  try {
+    Object.keys(d.v).forEach(k => {
+      const x = fm.querySelector('[name="' + CSS.escape(k) + '"]:not([type=radio]):not([type=checkbox]):not([type=file]):not([type=password])');
+      if (x){ x.value = d.v[k]; x.dataset.auto = ''; }
+    });
+    Object.keys(d.c).forEach(k => {
+      fm.querySelectorAll('[name="' + CSS.escape(k) + '"]').forEach(x => {
+        const on = d.c[k].indexOf(x.value) >= 0;
+        if (x.checked !== on){ x.checked = on; x.dispatchEvent(new Event('change', {bubbles:true})); }
+      });
+    });
+    Object.keys(d.m).forEach(k => {
+      const f = current.fields.find(x => x.key === k); const wrap = $('mn_' + k); if (!f || !wrap) return;
+      d.m[k].forEach((m, i) => {
+        if (!wrap.children[i] && wrap.children.length < (f.max || 12)) addMenu(f);
+        const c = wrap.children[i]; if (!c) return;
+        [['m-name','name'],['m-price','price'],['m-en','en'],['m-cn','cn'],['m-desc','desc']].forEach(([cls, key]) => { const inp = c.querySelector('.' + cls); if (inp && m[key]) inp.value = m[key]; });
+      });
+    });
+  } finally { draftLock = false; }
+  const when = new Date(d.t); const mm = when.getMonth() + 1, dd = when.getDate();
+  fm.prepend(el('div', {class:'draftbar'}, [
+    el('p', null, [el('b', {text:'✅ ' + mm + '월 ' + dd + '일에 쓰던 내용을 불러왔어요'}), document.createTextNode('이어서 쓰시면 돼요. 사진은 다시 올려주세요.')]),
+    el('button', {type:'button', text:'처음부터 쓰기', onclick: () => { if (!confirm('불러온 내용을 지우고 처음부터 쓸까요?')) return; clearDraft(); openForm(current.id); }})
+  ]));
+  const si = fm.querySelector('[name="__store"]');
+  if (si && d.v.__store && si.defaultValue !== d.v.__store) si.dispatchEvent(new Event('input', {bubbles:true})); // 매장명이 바뀌었으면 주소 등 자동 찾기 다시
+}
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#theForm')) saveDraftSoon(); }, true);
+document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#theForm')) saveDraftSoon(); }, true);
+window.addEventListener('pagehide', saveDraftNow);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && !$('formView').classList.contains('hidden')) saveDraftNow(); });
+
+// ---------- 글씨 크게 보기 (이 폰에 기억) ----------
+function applyBig(on){ document.documentElement.classList.toggle('big', on); const b = $('bigBtn'); if (b){ b.classList.toggle('on', on); b.textContent = on ? '가 글씨 원래대로' : '가 글씨 크게'; } }
+applyBig(store('big') === '1');
+$('bigBtn').addEventListener('click', () => { const on = !document.documentElement.classList.contains('big'); store('big', on ? '1' : '0'); applyBig(on); });
+
 $('barBack').addEventListener('click', goBack);
 $('homeBtn').addEventListener('click', renderHome);
 $('againBtn').addEventListener('click', () => openForm(current.id));
