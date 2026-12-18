@@ -289,6 +289,7 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
 .qfoot{padding:0 22px 20px;font-size:11.5px;color:#9aa383;line-height:1.6}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .acts .btn{flex:1 1 200px}
+.acts .cta{flex:1 1 100%;flex-direction:column;gap:3px;min-height:76px;font-size:20px;font-weight:900;box-shadow:0 8px 22px rgba(59,74,38,.35);animation:ctaP 2.4s ease-in-out 3}.acts .cta small{font-size:13px;font-weight:500;opacity:.9}@keyframes ctaP{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}@media (prefers-reduced-motion:reduce){.acts .cta{animation:none}}
 #msg{font-size:14px;color:var(--mute);width:100%}
 </style>
     <div id="quoteHome"></div><div id="quoteWrap">
@@ -308,9 +309,9 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
       <div class="qfoot">애즈팜 (Ads Farm) · 대표 이정훈 · ekdksqlsl246@gmail.com<br>인플루언서는 예산에 맞춰 섭외되며, 최종 금액은 상담 후 확정됩니다.</div>
     </div>
     <div class="acts">
-      <button class="btn owner-only" id="sendQ" type="button" style="flex-direction:column;flex:2 1 260px;gap:2px">이 견적으로 상담 신청하기<small style="display:block;font-weight:400;font-size:12px;opacity:.85">카카오톡이나 전화로 담당자가 안내해드려요</small></button>
-      <button class="btn" id="img">견적서 이미지 저장</button>
-      <!--ADM--><button class="btn ghost admin-only" id="shareBtn" style="flex:1 1 200px">결제용 견적서 링크 복사<small style="display:block;font-weight:400;font-size:12px">확정된 견적 · 사장님께 보내는 링크 · 실가격·마진 없음</small></button><!--/ADM-->
+      <button class="btn owner-only cta" id="sendQ" type="button">💬 이 견적으로 상담 신청하기<small>카카오톡으로 바로 연결돼요 · 무료 상담</small></button>
+      <button class="btn ghost" id="img">견적서 이미지 저장</button>
+      <!--ADM--><button class="btn admin-only" id="shareBtn" style="flex:1 1 200px">결제용 견적서 링크 복사<small style="display:block;font-weight:400;font-size:12px">확정된 견적 · 사장님께 보내는 링크 · 실가격·마진 없음</small></button><!--/ADM-->
       
       <span id="msg"></span>
     </div>
@@ -384,16 +385,18 @@ body.admin .fab{display:block}.fab small{display:block;font-weight:400;font-size
 .boxf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.boxf button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13.5px;cursor:pointer;color:var(--ink)}.boxf button[aria-pressed=true]{background:var(--pu);color:#fff;border-color:var(--pu)}
 .boxlist{display:grid;gap:8px}.bxi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.bxi .t{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}.bxi .k{border-radius:999px;padding:2px 9px;font-weight:700;font-size:12px;background:var(--soft);color:var(--pu2)}.bxi .k.send{background:#fff1d6;color:#8a5a00}.bxi .k.pay{background:#e3f4ea;color:#1a7a4c}
 .bxi .s{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-weight:800;font-size:16px}.bxi .it{white-space:pre-line;font-size:13px;color:var(--mute);margin-top:4px}.bxi .m{font-size:13.5px;margin-top:4px}.bxi a{font-size:14px;font-weight:700;color:var(--pu2)}.bxa{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.bxa button{border:none;background:var(--pu);color:#fff;border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:700;cursor:pointer}</style><!--/ADM-->
-<div class="ov" id="sq" role="dialog" aria-modal="true" aria-label="이 견적으로 상담 신청하기"><div class="box sqbox">
-  <p style="margin:0;font-weight:900;font-size:20px">이 견적으로 상담 신청하기</p><p class="note" style="margin:4px 0 14px">지금 보고 계신 견적서와 함께 상담 신청이 들어가요. 편한 방법을 골라주세요.</p>
+<div class="ov" id="sq" role="dialog" aria-modal="true" aria-label="카카오톡으로 상담받기"><div class="box sqbox">
+  <p style="margin:0;font-weight:900;font-size:21px">카카오톡으로 바로 상담받기</p><p class="note" style="margin:4px 0 14px">지금 보고 계신 견적서를 담당자에게 보내드려요.</p>
   <label class="sqf">매장명<input id="sqStore" autocomplete="organization" placeholder="예) 스케줄 성수"></label>
-  <button class="btn sqkakao" id="sqKakao" type="button">카카오톡으로 보내기</button><p class="note sqkhelp" id="sqKHelp">견적서 링크가 복사되고 카카오톡이 열려요. 채팅창에 붙여넣기만 하면 돼요.</p>
-  <p class="sqor">또는 번호를 남겨주시면 담당자가 연락드려요</p>
-  <label class="sqf">연락받을 번호<input id="sqPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
-  <label class="sqf">하고 싶은 말 (선택)<textarea id="sqMemo" rows="3" placeholder="예) 다음 달부터 시작하고 싶어요"></textarea></label>
+  <ol class="sqsteps"><li>노란 버튼을 누르면 <b>견적서 링크가 자동으로 복사</b>돼요</li><li>열린 카카오톡 채팅창을 <b>꾹 눌러 붙여넣기</b> → 보내기</li></ol>
+  <button class="btn sqkakao" id="sqKakao" type="button">견적 복사하고 카카오톡 열기</button>
   <p class="sqmsg" id="sqMsg"></p>
-  <div class="acts" style="margin-top:6px"><button class="btn" id="sqSend" type="button">번호 남기고 보내기</button><button class="btn ghost" id="sqClose" type="button">닫기</button></div></div></div>
-<style>.sqf{display:block;font-weight:700;font-size:15px;margin:0 0 12px}.sqf input,.sqf textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-weight:400;background:var(--bg);color:var(--ink)}.sqmsg{min-height:1.4em;margin:4px 0 0;font-weight:700;text-align:center}.sqmsg.ok{color:#1a8a5a}.sqmsg.err{color:#c62828}.sqkakao{width:100%;background:#fee500;color:#191600;font-weight:800}.sqkhelp{margin:6px 0 0;text-align:center}.sqor{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:13.5px;color:var(--mute)}.sqor:before,.sqor:after{content:"";flex:1;height:1px;background:var(--line)}.sqdone{text-align:center;padding:10px 0}.sqdone b{display:block;font-size:20px;margin-bottom:6px}</style>
+  <details class="sqph" id="sqPh"><summary>카톡 말고 전화로 받을래요</summary>
+  <label class="sqf">연락받을 번호<input id="sqPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
+  <label class="sqf">하고 싶은 말 (선택)<textarea id="sqMemo" rows="2" placeholder="예) 다음 달부터 시작하고 싶어요"></textarea></label>
+  <button class="btn" id="sqSend" type="button" style="width:100%">번호 남기고 상담 신청</button></details>
+  <button class="btn ghost" id="sqClose" type="button" style="width:100%;margin-top:12px">닫기</button></div></div>
+<style>.sqf{display:block;font-weight:700;font-size:15px;margin:0 0 12px}.sqf input,.sqf textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-weight:400;background:var(--bg);color:var(--ink)}.sqmsg{min-height:1.4em;margin:4px 0 0;font-weight:700;text-align:center}.sqmsg.ok{color:#1a8a5a}.sqmsg.err{color:#c62828}.sqkakao{width:100%;background:#fee500;color:#191600;font-weight:900;font-size:18px;min-height:60px;box-shadow:0 4px 14px rgba(0,0,0,.12)}.sqsteps{margin:4px 0 14px;padding:12px 14px 12px 32px;background:var(--soft);border-radius:12px;font-size:14.5px;line-height:1.7}.sqsteps b{color:var(--pu2)}.sqph{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.sqph summary{cursor:pointer;text-align:center;font-weight:700;color:var(--mute);font-size:14px;list-style:none;padding:6px}.sqph summary::-webkit-details-marker{display:none}.sqph[open] summary{margin-bottom:10px}.sqmsg.ok{color:#1a8a5a;background:#e9f7ef;border-radius:10px;padding:10px}.sqkhelp{margin:6px 0 0;text-align:center}.sqor{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:13.5px;color:var(--mute)}.sqor:before,.sqor:after{content:"";flex:1;height:1px;background:var(--line)}.sqdone{text-align:center;padding:10px 0}.sqdone b{display:block;font-size:20px;margin-bottom:6px}</style>
 <!--ADM--><div class="ov lk" id="lk" role="dialog" aria-modal="true" aria-label="결제용 견적서 링크"><div class="box">
   <p style="margin:0;font-weight:900;font-size:20px">결제용 견적서 링크</p><p class="note" style="margin:4px 0 12px">사장님께 이 링크를 보내주세요. 실가격·마진은 안 보여요.</p>
   <div class="lkurl" id="lkUrl"></div><p class="lkmsg" id="lkMsg"></p>
@@ -1104,25 +1107,28 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')ov.classList.remove('
 // ===== 사장님 → 담당자에게 견적 보내기 (메일 + 견적 단가표 시트 「견적 요청」 탭) =====
 function shareItems(x){return x.it.map(i=>i.n+' '+Number(i.q).toLocaleString('ko-KR')+(i.u||'')+' · '+(i.a==null?'예산 협의':(i.e?'약 ':'')+Number(i.a).toLocaleString('ko-KR')+'원'))}
 const SEND_URL=(typeof OWNER_URL!='undefined'?OWNER_URL:location.origin+location.pathname);
+let SQ={st:'',url:''};
+function sqPrep(){const st=$('sqStore').value.trim();if(!st||!S.share||!S.share.it.length)return;if(SQ.st===st&&SQ.url)return;const L=sqLink(st);SQ={st,url:'',long:L};
+  shorten(L).then(u=>{if(SQ.long===L&&u)SQ.url=u}).catch(()=>{})}
+function copyTxt(txt){let ok=false;try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand('copy');ta.remove()}catch(e){}
+  try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}return ok}
 if($('sendQ'))$('sendQ').addEventListener('click',()=>{const x=S.share;if(!x||!x.it.length){window.open(KAKAO_CHAT,'_blank','noopener');return}
-  $('sqStore').value=(S.name&&S.name!='매장'?S.name:($('name')?$('name').value.trim():''))||'';$('sqMsg').textContent='';$('sqMsg').className='sqmsg';
-  $('sqSend').disabled=false;$('sqSend').textContent='번호 남기고 보내기';$('sq').classList.add('on');setTimeout(()=>($('sqStore').value?$('sqPhone'):$('sqStore')).focus(),50)});
+  $('sqStore').value=(S.name&&S.name!='매장'?S.name:($('name')?$('name').value.trim():''))||'';$('sqMsg').textContent='';$('sqMsg').className='sqmsg';$('sqPh').open=false;
+  $('sqSend').disabled=false;$('sqSend').textContent='번호 남기고 상담 신청';$('sq').classList.add('on');SQ={st:'',url:''};sqPrep();setTimeout(()=>{if(!$('sqStore').value)$('sqStore').focus()},50)});
+if($('sqStore'))['change','blur'].forEach(e=>$('sqStore').addEventListener(e,sqPrep));
 
 const KAKAO_CHAT='https://pf.kakao.com/_xoxkqDX/chat';
 function sqLink(st){const x=S.share,d=new Date();return SEND_URL+'#q='+enc({...x,n:st,r:1,h:(typeof pmode=='undefined'||pmode!='pick')?(S.hook||''):'',d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`})}
-if($('sqKakao'))$('sqKakao').addEventListener('click',async()=>{const st=$('sqStore').value.trim(),m=$('sqMsg');
-  if(!st){m.className='sqmsg err';m.textContent='매장명을 적어주세요.';$('sqStore').focus();return}
-  const win=KAKAO_CHAT?window.open('about:blank','_blank'):null;
-  $('sqKakao').disabled=true;$('sqKakao').textContent='링크 만드는 중…';
-  let url=sqLink(st);const longUrl=url;try{const sh=await shorten(url);if(sh)url=sh}catch(e){}
+// 누르는 순간 바로 복사하고 카카오톡을 열어요 (기다리는 동안 복사가 막히지 않게 링크는 창을 열 때 미리 만들어둠)
+if($('sqKakao'))$('sqKakao').addEventListener('click',()=>{const st=$('sqStore').value.trim(),m=$('sqMsg');
+  if(!st){m.className='sqmsg err';m.textContent='매장명을 먼저 적어주세요.';$('sqStore').focus();return}
+  const longUrl=sqLink(st);const url=(SQ.st===st&&SQ.url)?SQ.url:longUrl;
+  const txt=`[견적 상담 요청] ${st}\n합계 ${$('qTotal')?$('qTotal').textContent:''}\n견적서 보기: ${url}`;
+  const copied=copyTxt(txt);
   try{run('logQuote',BRAND,'kakao',{store:st,total:$('qTotal')?$('qTotal').textContent:'',items:shareItems(S.share),url:longUrl}).catch(()=>{})}catch(e){}
-  const txt=`[견적 요청] ${st}\n합계 ${$('qTotal')?$('qTotal').textContent:''}\n견적서 보기: ${url}`;
-  let copied=false;try{await navigator.clipboard.writeText(txt);copied=true}catch(e){}
-  $('sqKakao').disabled=false;$('sqKakao').textContent='카카오톡으로 보내기';
-  if(KAKAO_CHAT){if(win)win.location.href=KAKAO_CHAT;else location.href=KAKAO_CHAT;
-    m.className='sqmsg ok';m.textContent=copied?'✓ 복사됐어요! 카카오톡 채팅창에 붙여넣고 보내주세요.':'카카오톡 채팅창에 이 링크를 보내주세요: '+url}
-  else if(navigator.share){navigator.share({title:st+' 견적 요청',text:txt}).catch(()=>{});m.className='sqmsg ok';m.textContent='카카오톡을 골라 담당자에게 보내주세요.'}
-  else{m.className='sqmsg ok';m.textContent=copied?'✓ 복사됐어요! 카카오톡에 붙여넣어 보내주세요.':url}});
+  m.className='sqmsg ok';m.innerHTML=copied?'✓ 견적서 링크가 복사됐어요!<br>카카오톡 채팅창을 꾹 눌러 <b>붙여넣기</b> 후 보내주세요.':'카카오톡 채팅창에 아래 링크를 보내주세요<br><b style="word-break:break-all">'+esc(url)+'</b>';
+  $('sqKakao').textContent='다시 복사하고 카카오톡 열기';
+  const w=window.open(KAKAO_CHAT,'_blank');if(!w)location.href=KAKAO_CHAT});
 if($('sqClose'))$('sqClose').addEventListener('click',()=>$('sq').classList.remove('on'));
 if($('sqSend'))$('sqSend').addEventListener('click',async()=>{const st=$('sqStore').value.trim(),ph=$('sqPhone').value.trim(),m=$('sqMsg');
   if(!st){m.className='sqmsg err';m.textContent='매장명을 적어주세요.';return}
@@ -1185,7 +1191,7 @@ async function loadPrices(pw){const st=$('sbSt');if(st)st.textContent='불러오
     if(typeof pmode!='undefined'&&pmode=='pick'){if(typeof renderPick=='function'){renderPick();drawPick()}}else if(cur==STEPS.length-1&&!SHARED_ON)render();
   }catch(e){if(st)st.textContent='시트를 못 불러와서 저장된 가격으로 보여드려요'}}
 if($('sbReload'))$('sbReload').addEventListener('click',()=>{let pw='';try{pw=localStorage.getItem(BRAND+'StaffPw')||''}catch(e){}loadPrices(pw)});
-history.replaceState({v:'d',s:0},'');const SEC={"s":"8HJ80I7re7/0WCaU8Z0jGA==","i":"oWzdWvIUGsXyTZxM","c":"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"};
+history.replaceState({v:'d',s:0},'');const SEC={"s":"Lbk0LNpPnikVXiAoCKOnow==","i":"A1PK2KIjALez8J5M","c":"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"};
 const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function unlock(pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SEC.s),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
