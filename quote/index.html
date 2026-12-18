@@ -784,7 +784,7 @@ document.querySelector('main').addEventListener('input',e=>{check();if(cur==STEP
 $('name').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();clearTimeout(findT);autoFind()}});
 
 // ===== 매장 자동 찾기 (제출 사이트 서버 사용) =====
-const API='https://script.google.com/macros/s/AKfycby8jgHNCf3hNAsDcwf8reYu1-W4d6A1yh49d3bUocVsdjwqT_CeI8tzt07dRkBFVAVHnA/exec';
+const API='https://script.google.com/macros/s/AKfycbyF0Ou_bkQFBaMOmYV75OdsAH1Q7HT5XrRjXQgJD5HD9iYkJpC4eCzkbC_ZBK2navkl6g/exec';
 async function run(fn,...args){const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})});
   const r=await res.json();if(r.error)throw new Error(r.error);return r.result}
 const TYPE_RULE=[[/병원|의원|치과|한의원|피부과|성형외과|안과|정형외과|의료/,'병원·의원'],[/미용|헤어|네일|피부관리|왁싱|속눈썹|에스테틱|뷰티|메이크업|바버/,'뷰티 (헤어·네일·피부)'],[/호텔|모텔|펜션|게스트하우스|숙박|리조트|민박|스테이/,'숙박 (호텔·펜션)'],[/학원|교습|교육|어학|과외|스터디/,'학원·교육'],[/쇼핑|의류|잡화|가구|소품|꽃집|화원|안경|편의점|마트|문구|서점/,'쇼핑·소매'],[/바베큐|바비큐|캠핑|글램핑/,'바베큐·캠핑'],[/치킨|통닭|닭강정|호프|맥주/,'치킨·호프'],[/고기|삼겹|갈비|소고기|돼지|한우|곱창|막창|양꼬치/,'고기구이'],
@@ -1043,7 +1043,7 @@ function boxDraw(){const L=BOX.filter(x=>!boxK||x.kind==boxK);const el=$('boxLis
     <div class="s"><span>${esc(x.store)}</span><span>${esc(x.total||'')}</span></div>${x.memo?`<div class="m">💬 ${esc(x.memo)}</div>`:''}<div class="it">${esc(x.items)}</div>
     ${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">견적서 열기 ›</a>`:''}</div>`).join('')}
 async function boxLoad(){const el=$('boxList');if(el)el.innerHTML='<p class="note">불러오는 중…</p>';let pw='';try{pw=localStorage.getItem(BRAND+'StaffPw')||''}catch(e){}
-  try{const r=await run('listQuotes',BRAND,pw);BOX=r.items||[];if($('boxSheet'))$('boxSheet').href=r.url;boxDraw()}catch(e){if(el)el.innerHTML='<p class="note">보관함을 못 불러왔어요. 잠시 후 [새로고침]을 눌러주세요.</p>'}}
+  try{const r=await run('listQuoteBox',BRAND,pw);BOX=r.items||[];if($('boxSheet'))$('boxSheet').href=r.url;boxDraw()}catch(e){if(el)el.innerHTML='<p class="note">보관함을 못 불러왔어요. 잠시 후 [새로고침]을 눌러주세요.</p>'}}
 if($('boxBtn')){$('boxBtn').addEventListener('click',()=>{$('box').classList.add('on');boxLoad()});$('boxClose').addEventListener('click',()=>$('box').classList.remove('on'));
   $('boxReload').addEventListener('click',boxLoad);$('boxF').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;boxK=b.dataset.k;$('boxF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));boxDraw()})}
 
