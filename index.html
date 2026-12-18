@@ -486,7 +486,7 @@ function openQuote(q){
   wrap.appendChild(el('div', {class:'panel'}, [
     el('div', {class:'body', style:'padding-top:16px'}, [quoteDoc(q)]),
     el('div', {class:'foot'}, [el('button', {type:'button', class:'edit', text:'닫기', onclick: close}),
-      q.token ? el('button', {type:'button', class:'edit', text:'🔗 링크 공유', onclick: e => shareQuote(q, e.target)}) : null,
+      q.token && CONFIG.isAdmin && CONFIG.adminMode ? el('button', {type:'button', class:'edit', text:'🔗 링크 공유', onclick: e => shareQuote(q, e.target)}) : null, // 링크 공유는 단빈님 관리 화면에서만
       el('button', {type:'button', class:'go', text:'🖨 저장 · 인쇄', onclick: () => window.print()})])
   ]));
   wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
@@ -1921,7 +1921,7 @@ async function renderSharedQuote(){
     document.title = q.store + ' 견적서 · 애즈팜';
     box.innerHTML = '';
     box.appendChild(quoteDoc(q));
-    box.appendChild(el('div', {class:'qbtns'}, [el('button', {type:'button', text:'🔗 링크 공유', onclick: e => shareQuote(q, e.target)}), el('button', {type:'button', class:'go', text:'🖨 저장 · 인쇄', onclick: () => window.print()})]));
+    box.appendChild(el('div', {class:'qbtns'}, [el('button', {type:'button', class:'go', text:'🖨 저장 · 인쇄', onclick: () => window.print()})]));
   } catch (e){ box.innerHTML = ''; box.appendChild(el('div', {class:'gate'}, [el('b', {text:(e && e.message) || '견적서를 불러오지 못했어요.'})])); }
 }
 async function boot(){
